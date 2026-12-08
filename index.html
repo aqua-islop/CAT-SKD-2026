@@ -70,11 +70,13 @@
       border-collapse: collapse;
       margin: 0.75rem 0;
       font-size: 0.8125rem;
+      background-color: #FFFFFF;
     }
     .rich-content th, .rich-content td {
       border: 1px solid #CBD5E1;
       padding: 0.45rem 0.65rem;
       text-align: left;
+      vertical-align: top;
     }
     .rich-content th {
       background-color: #F8FAFC;
@@ -85,6 +87,27 @@
       height: auto;
       border-radius: 0.5rem;
       margin: 0.5rem 0;
+      display: block;
+    }
+    .rich-content-inline img {
+      max-width: 100%;
+      max-height: 220px;
+      height: auto;
+      border-radius: 0.5rem;
+      margin: 0.35rem 0;
+      display: block;
+    }
+    .rich-content-inline table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.4rem 0;
+      font-size: 0.75rem;
+      background-color: #FFFFFF;
+    }
+    .rich-content-inline th, .rich-content-inline td {
+      border: 1px solid #CBD5E1;
+      padding: 0.3rem 0.5rem;
+      text-align: left;
     }
   </style>
 </head>
@@ -234,7 +257,7 @@
           </div>
 
           <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm mb-5">
-            <div id="q-text" class="rich-content text-slate-800 text-sm sm:text-base leading-relaxed whitespace-pre-line font-medium"></div>
+            <div id="q-text" class="rich-content text-slate-800 text-sm sm:text-base leading-relaxed font-medium overflow-x-auto"></div>
             <div id="q-figural-container" class="hidden mt-5 pt-4 border-t border-slate-100 overflow-x-auto"></div>
           </div>
 
@@ -2128,7 +2151,7 @@
     }
 
     /**
-     * 4. UTILITAS UI, FORMAT WAKTU, MODAL & TOAST
+     * 4. UTILITAS UI, FORMAT WAKTU, SANITASI RICH HTML (GAMBAR & TABEL), MODAL & TOAST
      */
     function escapeHtml(text) {
       if (text === null || text === undefined) return '';
@@ -2138,6 +2161,49 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
+    }
+
+    function sanitizeRichHtml(html) {
+      if (!html) return '';
+      const wrapper = document.createElement('div');
+      wrapper.innerHTML = String(html);
+
+      wrapper.querySelectorAll('script, style, iframe, object, embed, link, meta').forEach(el => el.remove());
+
+      wrapper.querySelectorAll('*').forEach(el => {
+        [...el.attributes].forEach(attr => {
+          const name = attr.name.toLowerCase();
+          const val = (attr.value || '').trim().toLowerCase();
+          if (name.startsWith('on') || val.startsWith('javascript:')) {
+            el.removeAttribute(attr.name);
+          }
+        });
+      });
+
+      return wrapper.innerHTML;
+    }
+
+    function renderRichQuestionText(q) {
+      if (!q) return '';
+      if (q.html) {
+        return `<div class="rich-content space-y-1.5 overflow-x-auto">${sanitizeRichHtml(q.html)}</div>`;
+      }
+      return `<div class="whitespace-pre-line">${escapeHtml(q.text || '')}</div>`;
+    }
+
+    function renderRichOptionText(q, key, fallbackText) {
+      if (q && q.optionsHtml && q.optionsHtml[key]) {
+        return `<span class="rich-content-inline inline-block align-top">${sanitizeRichHtml(q.optionsHtml[key])}</span>`;
+      }
+      return `<span>${escapeHtml(fallbackText || '')}</span>`;
+    }
+
+    function renderRichExplanationText(q) {
+      if (!q) return 'Pembahasan belum tersedia.';
+      if (q.explanationHtml) {
+        return `<div class="rich-content mt-1 overflow-x-auto">${sanitizeRichHtml(q.explanationHtml)}</div>`;
+      }
+      return `<span>${escapeHtml(q.explanation || 'Pembahasan belum tersedia.')}</span>`;
     }
 
     function formatDurationHours(totalMinutes) {
@@ -2477,6 +2543,7 @@
       const examType = getPackageExamType(pkg);
       const isHtml = Boolean(pkg.rawHtml);
       const qCount = pkg.questions ? pkg.questions.length : 0;
+      const mediaCount = (pkg.questions || []).filter(q => q.hasMedia).length;
 
       return `
         <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:px-4 sm:py-3 shadow-2xs hover:border-blue-300 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -2489,6 +2556,7 @@
                 <h4 class="font-bold text-xs sm:text-sm text-slate-900 truncate">${escapeHtml(pkg.title)}</h4>
                 ${pkg.isDefault ? '<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-semibold">Bawaan</span>' : ''}
                 ${isHtml ? '<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-semibold">HTML</span>' : ''}
+                ${mediaCount > 0 ? `<span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-[10px] font-semibold">${mediaCount} Gambar/Tabel</span>` : ''}
               </div>
               <div class="text-[11px] text-slate-500 mt-0.5 flex flex-wrap items-center gap-2">
                 <span>${isHtml ? 'File HTML Interaktif' : `${qCount} Soal`}</span>
@@ -2736,7 +2804,7 @@
                 </span>
               </div>
 
-              <div class="text-slate-800 whitespace-pre-line font-medium leading-relaxed">${escapeHtml(activeQ.text)}</div>
+              <div class="text-slate-800 font-medium leading-relaxed">${renderRichQuestionText(activeQ)}</div>
 
               ${(activeQ.figural && pkg.id === DEFAULT_PACKAGE.id) ? `
                 <div class="pt-1 overflow-x-auto">${renderFiguralSVG(activeQ.num)}</div>
@@ -2749,7 +2817,7 @@
                   const isBest = isTkp ? pts === 5 : ((activeQ.answer || '').toUpperCase() === key);
                   return `
                     <div class="p-2 rounded-xl border ${isBest ? 'bg-emerald-50 border-emerald-400 text-emerald-950 font-semibold' : 'bg-slate-50 border-slate-200 text-slate-700'} flex items-start justify-between gap-2">
-                      <span><strong>${key}.</strong> ${escapeHtml(val)}</span>
+                      <span class="flex items-start gap-1.5 min-w-0"><strong>${key}.</strong> ${renderRichOptionText(activeQ, key, val)}</span>
                       <span class="shrink-0 text-[10px] font-bold">
                         ${isTkp ? `[${pts} Poin]` : ''}
                         ${isBest ? ' ✓' : ''}
@@ -2760,7 +2828,7 @@
               </div>
 
               <div class="p-3 rounded-xl bg-blue-50/80 border border-blue-200 text-slate-700 leading-relaxed">
-                <strong class="text-blue-900">Pembahasan:</strong> ${escapeHtml(activeQ.explanation || 'Pembahasan belum tersedia.')}
+                <strong class="text-blue-900">Pembahasan:</strong> ${renderRichExplanationText(activeQ)}
               </div>
 
               <div class="flex items-center justify-between pt-1">
@@ -2849,7 +2917,7 @@
     }
 
     /**
-     * 8. VIEW 3: UNGGAH SOAL BARU (.DOCX / .HTML / .TXT) UNTUK SKD & SKB
+     * 8. VIEW 3: UNGGAH SOAL BARU (.DOCX / .HTML / .TXT) UNTUK SKD & SKB (DENGAN DUKUNGAN GAMBAR & TABEL DOCX)
      */
     function setUploadExamType(type) {
       AppState.uploadExamType = type === 'SKB' ? 'SKB' : 'SKD';
@@ -2892,6 +2960,12 @@
       const uploadType = AppState.uploadExamType === 'SKB' ? 'SKB' : 'SKD';
       const isSkb = uploadType === 'SKB';
       const pending = AppState.pendingUpload;
+      const pendingMediaCount = pending && pending.questions
+        ? pending.questions.filter(q => q.hasMedia).length
+        : 0;
+      const sampleMediaQuestion = pending && pending.questions
+        ? pending.questions.find(q => q.hasMedia)
+        : null;
 
       return `
         <div class="space-y-6 animate-fade-in">
@@ -2930,7 +3004,7 @@
                 Klik atau Seret File Soal ${uploadType} ke Sini
               </h3>
               <p class="text-xs text-slate-500 max-w-md mx-auto">
-                Mendukung format <strong>.DOCX</strong> (Microsoft Word beserta tabel/gambar), <strong>.HTML</strong> (simulasi interaktif), atau <strong>.TXT</strong>.
+                Mendukung format <strong>.DOCX</strong> (Microsoft Word beserta gambar &amp; tabel otomatis terbaca), <strong>.HTML</strong> (simulasi interaktif), atau <strong>.TXT</strong>.
               </p>
             </div>
 
@@ -2958,10 +3032,22 @@
 
                 <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 flex flex-wrap items-center justify-between gap-2">
                   <span>File: <strong>${escapeHtml(pending.fileName)}</strong></span>
-                  <span class="font-bold text-emerald-700">
-                    ${pending.rawHtml ? 'Paket HTML Interaktif Siap Jalankan' : `${pending.questions.length} Butir Soal Terdeteksi`}
-                  </span>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-bold text-emerald-700">
+                      ${pending.rawHtml ? 'Paket HTML Interaktif Siap Jalankan' : `${pending.questions.length} Butir Soal Terdeteksi`}
+                    </span>
+                    ${pendingMediaCount > 0 ? `<span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800 font-bold">${pendingMediaCount} Soal Bergambar / Tabel</span>` : ''}
+                  </div>
                 </div>
+
+                ${sampleMediaQuestion ? `
+                  <div class="p-3.5 rounded-xl bg-indigo-50/50 border border-indigo-200 space-y-1.5 text-xs">
+                    <div class="font-bold text-indigo-900">Pratinjau Gambar/Tabel Terbaca (Contoh Soal No. ${sampleMediaQuestion.num}):</div>
+                    <div class="max-h-56 overflow-y-auto bg-white p-3 rounded-xl border border-slate-200">
+                      ${renderRichQuestionText(sampleMediaQuestion)}
+                    </div>
+                  </div>
+                ` : ''}
 
                 <div class="flex justify-end gap-2.5">
                   <button onclick="savePendingUpload()" class="${isSkb ? 'bg-teal-600 hover:bg-teal-700' : 'bg-blue-600 hover:bg-blue-700'} text-white font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow transition">
@@ -2976,14 +3062,14 @@
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <h4 class="font-bold text-sm text-slate-900">Template Format Dokumen Word (${uploadType})</h4>
-                  <p class="text-xs text-slate-500">Gunakan struktur penomoran standar agar kunci jawaban, poin TKP, dan pembahasan terbaca otomatis.</p>
+                  <p class="text-xs text-slate-500">Gunakan struktur penomoran standar agar teks, gambar, tabel, kunci jawaban, poin TKP, dan pembahasan terbaca otomatis.</p>
                 </div>
                 <button onclick="downloadWordTemplate('${uploadType}')" class="px-4 py-2 rounded-xl ${isSkb ? 'bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100' : 'bg-blue-50 text-blue-800 border border-blue-200 hover:bg-blue-100'} font-bold text-xs transition shrink-0">
                   Unduh Template ${uploadType} (.DOC)
                 </button>
               </div>
               <div class="p-3.5 rounded-xl bg-slate-900 text-slate-200 font-mono text-[11px] leading-relaxed overflow-x-auto">
-                1. [TWK] Teks pertanyaan nomor 1...<br/>
+                1. [TWK] Teks pertanyaan nomor 1 (bisa menyisipkan gambar atau tabel di bawahnya)...<br/>
                 A. Pilihan A<br/>
                 B. Pilihan B<br/>
                 C. Pilihan C<br/>
@@ -3053,14 +3139,30 @@
             return;
           }
           const arrayBuffer = await file.arrayBuffer();
-          const rawRes = await mammoth.extractRawText({ arrayBuffer });
-          const parsedQuestions = parseStructuredQuestions(rawRes.value || '', detectedType);
+          const htmlRes = await mammoth.convertToHtml(
+            { arrayBuffer },
+            {
+              convertImage: mammoth.images.imgElement((image) => {
+                return image.read('base64').then((imageBuffer) => {
+                  const contentType = image.contentType || 'image/png';
+                  return { src: `data:${contentType};base64,${imageBuffer}` };
+                });
+              })
+            }
+          );
+
+          let parsedQuestions = parseStructuredHtmlQuestions(htmlRes.value || '', detectedType);
+          if (parsedQuestions.length === 0) {
+            const rawRes = await mammoth.extractRawText({ arrayBuffer });
+            parsedQuestions = parseStructuredQuestions(rawRes.value || '', detectedType);
+          }
 
           if (parsedQuestions.length === 0) {
             showToast('Tidak ditemukan pola nomor soal (1., A., B., dst.) di dalam file DOCX.', 'warning');
             return;
           }
 
+          const mediaCount = parsedQuestions.filter(q => q.hasMedia).length;
           AppState.pendingUpload = {
             examType: detectedType,
             title: baseTitle || `Paket Soal ${detectedType}`,
@@ -3068,14 +3170,21 @@
             durationMinutes: detectedType === 'SKB' ? 90 : 100,
             questions: parsedQuestions
           };
-          showToast(`Berhasil membaca ${parsedQuestions.length} soal dari DOCX.`, 'success');
+          showToast(
+            mediaCount > 0
+              ? `Berhasil membaca ${parsedQuestions.length} soal (${mediaCount} soal dengan gambar/tabel) dari DOCX.`
+              : `Berhasil membaca ${parsedQuestions.length} soal dari DOCX.`,
+            'success'
+          );
           renderCurrentView();
           return;
         }
 
         if (lower.endsWith('.txt') || lower.endsWith('.doc')) {
           const textContent = await file.text();
-          const parsedQuestions = parseStructuredQuestions(textContent, detectedType);
+          const parsedQuestions = textContent.includes('<table') || textContent.includes('<img')
+            ? parseStructuredHtmlQuestions(textContent, detectedType)
+            : parseStructuredQuestions(textContent, detectedType);
           if (parsedQuestions.length === 0) {
             showToast('Format soal tidak dikenali. Pastikan menggunakan penomoran 1., A.–E., dan Kunci.', 'warning');
             return;
@@ -3097,6 +3206,274 @@
         console.error('Upload parse error:', err);
         showToast('Gagal membaca file. Pastikan file tidak rusak atau terenkripsi.', 'error');
       }
+    }
+
+    function extractBlocksFromDocxHtml(htmlString) {
+      const container = document.createElement('div');
+      container.innerHTML = htmlString || '';
+      const blocks = [];
+
+      const pushBlock = (el) => {
+        const tag = el.tagName ? el.tagName.toUpperCase() : '';
+        if (tag === 'TABLE') {
+          const tableText = (el.textContent || '').trim();
+          const hasQuestionStart = /^\s*\d+[\.\)]\s*/.test(tableText) && /\b[A-E][\.\)]\s*/i.test(tableText);
+          if (hasQuestionStart) {
+            el.querySelectorAll('tr').forEach(tr => {
+              tr.querySelectorAll('td, th').forEach(cell => {
+                const cellChildren = Array.from(cell.children);
+                if (cellChildren.length > 0) {
+                  cellChildren.forEach(c => pushBlock(c));
+                } else {
+                  const t = (cell.textContent || '').trim();
+                  if (t) blocks.push({ type: 'text', text: t, html: `<p>${cell.innerHTML}</p>` });
+                }
+              });
+            });
+          } else {
+            blocks.push({
+              type: 'table',
+              text: '[Tabel]',
+              html: `<div class="overflow-x-auto my-2">${el.outerHTML}</div>`
+            });
+          }
+          return;
+        }
+
+        if (tag === 'OL' || tag === 'UL') {
+          const items = Array.from(el.querySelectorAll(':scope > li'));
+          const startAttr = parseInt(el.getAttribute('start') || '1', 10);
+          items.forEach((li, idx) => {
+            const rawLiText = (li.textContent || '').trim();
+            const hasExplicitPrefix = /^(?:\d+|[A-E])[\.\)]\s*/i.test(rawLiText);
+            let prefix = '';
+            if (!hasExplicitPrefix && tag === 'OL') {
+              const listType = el.getAttribute('type') || '1';
+              if (listType === 'A' || listType === 'a') {
+                prefix = `${String.fromCharCode(65 + idx)}. `;
+              } else {
+                prefix = `${startAttr + idx}. `;
+              }
+            }
+            const liHtml = li.innerHTML;
+            const hasMedia = Boolean(li.querySelector('img, table'));
+            if (rawLiText || hasMedia) {
+              blocks.push({
+                type: 'text',
+                text: `${prefix}${rawLiText}`.trim(),
+                html: `<p>${prefix}${liHtml}</p>`,
+                hasMedia
+              });
+            }
+          });
+          return;
+        }
+
+        const hasMedia = Boolean(el.querySelector && el.querySelector('img, table'));
+        const text = (el.textContent || '').replace(/\u00A0/g, ' ').trim();
+        if (!text && !hasMedia) return;
+
+        // Pisahkan jika di dalam satu paragraf terdapat <br> dengan baris baru nomor/opsi/kunci
+        if (!hasMedia && el.innerHTML && /<br\s*\/?>/i.test(el.innerHTML)) {
+          const parts = el.innerHTML.split(/<br\s*\/?>/i);
+          parts.forEach(part => {
+            const tmp = document.createElement('div');
+            tmp.innerHTML = part;
+            const partText = (tmp.textContent || '').replace(/\u00A0/g, ' ').trim();
+            if (partText) {
+              blocks.push({
+                type: 'text',
+                text: partText,
+                html: `<p>${part.trim()}</p>`,
+                hasMedia: false
+              });
+            }
+          });
+          return;
+        }
+
+        blocks.push({
+          type: hasMedia && !text ? 'media' : 'text',
+          text,
+          html: el.outerHTML || `<p>${escapeHtml(text)}</p>`,
+          hasMedia
+        });
+      };
+
+      Array.from(container.children).forEach(child => pushBlock(child));
+      if (blocks.length === 0 && (container.textContent || '').trim()) {
+        blocks.push({
+          type: 'text',
+          text: container.textContent.trim(),
+          html: container.innerHTML,
+          hasMedia: Boolean(container.querySelector('img, table'))
+        });
+      }
+
+      return blocks;
+    }
+
+    function stripLeadingMarkerFromHtml(html, markerRegex) {
+      const div = document.createElement('div');
+      div.innerHTML = html || '';
+      const walker = document.createTreeWalker(div, NodeFilter.SHOW_TEXT, null);
+      let node;
+      while ((node = walker.nextNode())) {
+        if ((node.nodeValue || '').trim().length > 0) {
+          node.nodeValue = node.nodeValue.replace(markerRegex, '');
+          break;
+        }
+      }
+      return div.innerHTML;
+    }
+
+    function parseStructuredHtmlQuestions(htmlString, defaultExamType = 'SKD') {
+      const blocks = extractBlocksFromDocxHtml(htmlString);
+      const questions = [];
+      let current = null;
+      let currentField = null;
+
+      const pushCurrent = () => {
+        if (!current) return;
+        const hasQuestionContent = Boolean((current.text && current.text.trim()) || current.hasMedia);
+        if (hasQuestionContent && Object.keys(current.options).length >= 2) {
+          questions.push(current);
+        }
+      };
+
+      for (const block of blocks) {
+        const line = (block.text || '').trim();
+
+        // Jika blok adalah gambar murni atau tabel murni, tempelkan ke field yang sedang aktif
+        if (block.type === 'table' || block.type === 'media') {
+          if (!current) continue;
+          current.hasMedia = true;
+          if (currentField && currentField.startsWith('opt_')) {
+            const l = currentField.split('_')[1];
+            current.optionsHtml[l] = (current.optionsHtml[l] || '') + block.html;
+            if (!current.options[l]) current.options[l] = '[Gambar/Tabel]';
+          } else if (currentField === 'explanation') {
+            current.explanationHtml = (current.explanationHtml || '') + block.html;
+          } else {
+            current.html = (current.html || '') + block.html;
+            if (!current.text) current.text = '[Gambar/Tabel]';
+          }
+          continue;
+        }
+
+        if (!line) continue;
+
+        const qMatch = line.match(/^(\d+)[\.\)]\s*(?:\[(TWK|TIU|TKP|SKB)\]\s*)?(.*)$/i);
+        if (qMatch && (!current || Object.keys(current.options).length >= 2 || current.answer || current.scores)) {
+          pushCurrent();
+          const num = parseInt(qMatch[1], 10);
+          let cat = (qMatch[2] || '').toUpperCase();
+          if (!cat) {
+            if (defaultExamType === 'SKB') {
+              cat = 'SKB';
+            } else if (num <= 30) {
+              cat = 'TWK';
+            } else if (num <= 65) {
+              cat = 'TIU';
+            } else {
+              cat = 'TKP';
+            }
+          }
+
+          const cleanHtml = stripLeadingMarkerFromHtml(
+            block.html,
+            /^\s*\d+[\.\)]\s*(?:\[(?:TWK|TIU|TKP|SKB)\]\s*)?/i
+          );
+
+          current = {
+            num,
+            category: cat,
+            subtopic: cat === 'SKB' ? 'Kompetensi Bidang' : 'Latihan Mandiri',
+            text: qMatch[3] || '',
+            html: cleanHtml,
+            hasMedia: Boolean(block.hasMedia),
+            options: {},
+            optionsHtml: {},
+            answer: '',
+            scores: null,
+            explanation: '',
+            explanationHtml: ''
+          };
+          currentField = 'text';
+          continue;
+        }
+
+        if (!current) continue;
+
+        const optMatch = line.match(/^([A-E])[\.\)]\s*(.*)$/i);
+        if (optMatch) {
+          const letter = optMatch[1].toUpperCase();
+          const cleanOptHtml = stripLeadingMarkerFromHtml(block.html, /^\s*[A-E][\.\)]\s*/i);
+          current.options[letter] = optMatch[2] || (block.hasMedia ? '[Gambar]' : '');
+          current.optionsHtml[letter] = cleanOptHtml;
+          if (block.hasMedia) current.hasMedia = true;
+          currentField = `opt_${letter}`;
+          continue;
+        }
+
+        const keyMatch = line.match(/^(?:Kunci(?:\s*Jawaban)?|Jawaban)\s*[:\-]\s*(.+)$/i);
+        if (keyMatch) {
+          const val = keyMatch[1].trim();
+          const singleLetter = val.match(/^([A-E])$/i);
+          if (singleLetter) {
+            current.answer = singleLetter[1].toUpperCase();
+          } else {
+            const scorePairs = [...val.matchAll(/([A-E])\s*[:=]\s*(\d)/gi)];
+            if (scorePairs.length >= 2) {
+              current.scores = {};
+              scorePairs.forEach(m => {
+                current.scores[m[1].toUpperCase()] = parseInt(m[2], 10);
+              });
+              current.category = 'TKP';
+            } else {
+              const firstLetter = val.match(/([A-E])/i);
+              if (firstLetter) current.answer = firstLetter[1].toUpperCase();
+            }
+          }
+          currentField = 'key';
+          continue;
+        }
+
+        const expMatch = line.match(/^(?:Pembahasan|Penjelasan|Keterangan)\s*[:\-]\s*(.*)$/i);
+        if (expMatch) {
+          const cleanExpHtml = stripLeadingMarkerFromHtml(
+            block.html,
+            /^\s*(?:Pembahasan|Penjelasan|Keterangan)\s*[:\-]\s*/i
+          );
+          current.explanation = expMatch[1] || '';
+          current.explanationHtml = cleanExpHtml;
+          if (block.hasMedia) current.hasMedia = true;
+          currentField = 'explanation';
+          continue;
+        }
+
+        if (block.hasMedia) current.hasMedia = true;
+
+        if (currentField === 'text') {
+          current.text += (current.text ? '\n' : '') + line;
+          current.html += block.html;
+        } else if (currentField && currentField.startsWith('opt_')) {
+          const l = currentField.split('_')[1];
+          current.options[l] += (current.options[l] ? ' ' : '') + line;
+          current.optionsHtml[l] = (current.optionsHtml[l] || '') + block.html;
+        } else if (currentField === 'explanation') {
+          current.explanation += (current.explanation ? '\n' : '') + line;
+          current.explanationHtml = (current.explanationHtml || '') + block.html;
+        }
+      }
+
+      pushCurrent();
+      return questions.map((q, idx) => ({
+        ...q,
+        num: idx + 1,
+        answer: q.answer || (q.scores ? '' : 'A'),
+        explanation: q.explanation || 'Pembahasan belum dicantumkan pada dokumen sumber.'
+      }));
     }
 
     function parseStructuredQuestions(rawText, defaultExamType = 'SKD') {
@@ -3372,7 +3749,7 @@
                 </span>
               </div>
 
-              <div class="text-slate-800 whitespace-pre-line font-medium leading-relaxed">${escapeHtml(activeItem.text)}</div>
+              <div class="text-slate-800 font-medium leading-relaxed">${renderRichQuestionText(activeItem)}</div>
 
               <div class="space-y-1.5">
                 ${Object.entries(activeItem.options || {}).map(([key, val]) => {
@@ -3385,7 +3762,7 @@
                   else if (isUser && !isBest) cls = 'bg-rose-50 border-rose-400 text-rose-950 font-semibold';
                   return `
                     <div class="p-2 rounded-xl border ${cls} flex items-start justify-between gap-2">
-                      <span><strong>${key}.</strong> ${escapeHtml(val)}</span>
+                      <span class="flex items-start gap-1.5 min-w-0"><strong>${key}.</strong> ${renderRichOptionText(activeItem, key, val)}</span>
                       <span class="shrink-0 text-[10px] font-bold">
                         ${activeItem.isTkp && activeItem.scores ? `[${activeItem.scores[key] || 0} Poin]` : ''}
                         ${isUser ? ' (Pilihan Anda)' : ''}
@@ -3397,7 +3774,7 @@
               </div>
 
               <div class="p-3 rounded-xl bg-blue-50/80 border border-blue-200 text-slate-700 leading-relaxed">
-                <strong class="text-blue-900">Pembahasan:</strong> ${escapeHtml(activeItem.explanation || 'Pembahasan belum tersedia.')}
+                <strong class="text-blue-900">Pembahasan:</strong> ${renderRichExplanationText(activeItem)}
               </div>
 
               <div class="flex items-center justify-between pt-1">
@@ -3744,56 +4121,50 @@
     function renderReviewView() {
       const rec = AppState.selectedReviewRecord;
       if (!rec) {
-        return `<div class="text-center py-12"><button onclick="navigateTo('scores')" class="text-blue-600 font-bold text-sm">← Kembali ke Daftar Skor</button></div>`;
+        return `<div class="p-6 text-center text-sm text-slate-500">Data pembahasan tidak ditemukan. <button onclick="navigateTo('scores')" class="text-blue-600 font-bold underline">Kembali ke Skor</button></div>`;
       }
 
-      const items = rec.reviewItems || [];
-      const isSkd = (rec.examType || 'SKD') === 'SKD';
-      const wrongCount = items.filter(it => !it.isCorrect).length;
-      const correctCount = items.filter(it => it.isCorrect).length;
-      const twkCount = items.filter(it => (it.category || '').toUpperCase() === 'TWK').length;
-      const tiuCount = items.filter(it => (it.category || '').toUpperCase() === 'TIU').length;
-      const tkpCount = items.filter(it => (it.category || '').toUpperCase() === 'TKP').length;
+      const isSkb = (rec.examType || 'SKD') === 'SKB';
+      const allItems = rec.reviewItems || [];
+      const items = getFilteredReviewItems(rec);
 
-      const filtered = getFilteredReviewItems(rec);
-      if (AppState.reviewSelectedIndex >= filtered.length) {
+      if (AppState.reviewSelectedIndex >= items.length) {
         AppState.reviewSelectedIndex = 0;
       }
-      const activeItem = filtered[AppState.reviewSelectedIndex] || null;
+
+      const activeItem = items[AppState.reviewSelectedIndex] || null;
+      const correctCount = allItems.filter(it => it.isCorrect).length;
+      const wrongCount = allItems.filter(it => !it.isCorrect).length;
 
       return `
         <div class="space-y-4 animate-fade-in">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <button onclick="navigateTo('scores')" class="text-xs font-bold text-blue-600 hover:underline mb-1 inline-block">← Kembali ke Riwayat Skor</button>
-              <h2 class="text-lg sm:text-2xl font-extrabold text-slate-900">Pembahasan: ${escapeHtml(rec.packageTitle)}</h2>
-              <p class="text-xs text-slate-500">${escapeHtml(rec.date)} • Total Skor: <strong>${rec.total}</strong></p>
+              <button onclick="navigateTo('scores')" class="text-xs font-bold text-blue-600 hover:underline mb-1">← Kembali ke Riwayat Skor</button>
+              <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Pembahasan: ${escapeHtml(rec.packageTitle)}</h2>
+              <p class="text-xs text-slate-500">Total Skor: <strong>${rec.total}</strong> • ${escapeHtml(rec.date)}</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5 text-xs">
+              <button onclick="setReviewFilter('ALL')" class="px-3 py-1.5 rounded-xl font-bold ${AppState.reviewFilter === 'ALL' ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-700'}">Semua (${allItems.length})</button>
+              <button onclick="setReviewFilter('WRONG')" class="px-3 py-1.5 rounded-xl font-bold ${AppState.reviewFilter === 'WRONG' ? 'bg-rose-600 text-white' : 'bg-white border border-slate-200 text-rose-700'}">Kurang Tepat (${wrongCount})</button>
+              <button onclick="setReviewFilter('CORRECT')" class="px-3 py-1.5 rounded-xl font-bold ${AppState.reviewFilter === 'CORRECT' ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-200 text-emerald-700'}">Tepat (${correctCount})</button>
+              ${!isSkb ? `
+                <button onclick="setReviewFilter('TWK')" class="px-3 py-1.5 rounded-xl font-bold ${AppState.reviewFilter === 'TWK' ? 'bg-blue-600 text-white' : 'bg-white border border-slate-200 text-blue-700'}">TWK</button>
+                <button onclick="setReviewFilter('TIU')" class="px-3 py-1.5 rounded-xl font-bold ${AppState.reviewFilter === 'TIU' ? 'bg-indigo-600 text-white' : 'bg-white border border-slate-200 text-indigo-700'}">TIU</button>
+                <button onclick="setReviewFilter('TKP')" class="px-3 py-1.5 rounded-xl font-bold ${AppState.reviewFilter === 'TKP' ? 'bg-purple-600 text-white' : 'bg-white border border-slate-200 text-purple-700'}">TKP</button>
+              ` : ''}
             </div>
           </div>
 
-          <!-- Filter Status & Kategori -->
-          <div class="flex flex-wrap gap-1.5 text-xs">
-            <button type="button" onclick="setReviewFilter('ALL')" class="px-3 py-1.5 rounded-xl font-bold transition ${AppState.reviewFilter==='ALL' ? 'bg-slate-900 text-white' : 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-50'}">Semua (${items.length})</button>
-            <button type="button" onclick="setReviewFilter('WRONG')" class="px-3 py-1.5 rounded-xl font-bold transition ${AppState.reviewFilter==='WRONG' ? 'bg-rose-600 text-white' : 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-50'}">Kurang Tepat (${wrongCount})</button>
-            <button type="button" onclick="setReviewFilter('CORRECT')" class="px-3 py-1.5 rounded-xl font-bold transition ${AppState.reviewFilter==='CORRECT' ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-50'}">Tepat (${correctCount})</button>
-            ${isSkd && twkCount > 0 ? `<button type="button" onclick="setReviewFilter('TWK')" class="px-3 py-1.5 rounded-xl font-bold transition ${AppState.reviewFilter==='TWK' ? 'bg-blue-600 text-white' : 'bg-blue-50 text-blue-800 hover:bg-blue-100'}">TWK (${twkCount})</button>` : ''}
-            ${isSkd && tiuCount > 0 ? `<button type="button" onclick="setReviewFilter('TIU')" class="px-3 py-1.5 rounded-xl font-bold transition ${AppState.reviewFilter==='TIU' ? 'bg-indigo-600 text-white' : 'bg-indigo-50 text-indigo-800 hover:bg-indigo-100'}">TIU (${tiuCount})</button>` : ''}
-            ${isSkd && tkpCount > 0 ? `<button type="button" onclick="setReviewFilter('TKP')" class="px-3 py-1.5 rounded-xl font-bold transition ${AppState.reviewFilter==='TKP' ? 'bg-purple-600 text-white' : 'bg-purple-50 text-purple-800 hover:bg-purple-100'}">TKP (${tkpCount})</button>` : ''}
-          </div>
-
-          <!-- Pilihan Nomor Soal Langsung -->
-          <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 space-y-2 shadow-2xs">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-xs font-bold text-slate-700">Pilih Nomor Soal untuk Pembahasan:</span>
-              <div class="flex items-center gap-3 text-[11px] text-slate-500">
-                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-blue-600 inline-block"></span> Dibuka</span>
-                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-emerald-200 border border-emerald-400 inline-block"></span> Tepat</span>
-                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-rose-200 border border-rose-400 inline-block"></span> Kurang Tepat</span>
+          ${items.length > 0 ? `
+            <!-- Pilihan Nomor Soal -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs space-y-2">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-bold text-slate-700">Pilih Nomor Soal untuk Pembahasan:</span>
+                <span class="text-[11px] text-slate-500">Hijau: Tepat • Merah: Kurang Tepat</span>
               </div>
-            </div>
-            ${filtered.length > 0 ? `
-              <div class="max-h-36 overflow-y-auto p-2 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-6 sm:grid-cols-10 gap-1.5">
-                ${filtered.map((it, idx) => {
+              <div class="max-h-36 overflow-y-auto p-2 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-7 sm:grid-cols-11 md:grid-cols-15 gap-1.5">
+                ${items.map((it, idx) => {
                   const isSelected = idx === AppState.reviewSelectedIndex;
                   let btnCls = it.isCorrect
                     ? 'bg-emerald-50 border-emerald-300 text-emerald-800 hover:border-blue-400'
@@ -3808,221 +4179,142 @@
                   `;
                 }).join('')}
               </div>
-            ` : `
-              <p class="text-xs text-slate-500 text-center py-4">Tidak ada butir soal pada filter ini.</p>
-            `}
-          </div>
-
-          <!-- Detail Pembahasan Nomor Terpilih -->
-          ${activeItem ? `
-            <div class="bg-white rounded-2xl border ${activeItem.isCorrect ? 'border-emerald-200' : 'border-rose-200'} p-5 shadow-2xs space-y-3.5">
-              <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
-                <div class="flex items-center gap-2">
-                  <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-white font-bold text-xs">No. ${activeItem.num}</span>
-                  <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-800 font-semibold text-xs">${escapeHtml(activeItem.category)}</span>
-                </div>
-                <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${activeItem.isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
-                  ${activeItem.isTkp ? `Poin Anda: ${activeItem.earnedPoints} / 5` : (activeItem.isCorrect ? 'Benar (+5)' : `Salah (Kunci: ${activeItem.correctAnswer})`)}
-                </span>
-              </div>
-
-              <div class="text-xs sm:text-sm text-slate-800 whitespace-pre-line font-medium leading-relaxed">${escapeHtml(activeItem.text)}</div>
-
-              <div class="space-y-1.5 text-xs">
-                ${Object.entries(activeItem.options || {}).map(([key, val]) => {
-                  const isUser = activeItem.userAnswer === key;
-                  const isBest = activeItem.isTkp ? (activeItem.scores && activeItem.scores[key] === 5) : (activeItem.correctAnswer === key);
-                  let cls = 'bg-slate-50 border-slate-200 text-slate-700';
-                  if (isBest) cls = 'bg-emerald-50 border-emerald-400 text-emerald-950 font-semibold';
-                  else if (isUser && !isBest) cls = 'bg-rose-50 border-rose-400 text-rose-950 font-semibold';
-                  return `
-                    <div class="p-2.5 rounded-xl border ${cls} flex items-start justify-between gap-2">
-                      <span><strong>${key}.</strong> ${escapeHtml(val)}</span>
-                      <span class="shrink-0 text-[10px] font-bold">
-                        ${activeItem.isTkp && activeItem.scores ? `[${activeItem.scores[key] || 0} Poin]` : ''}
-                        ${isUser ? ' (Pilihan Anda)' : ''}
-                        ${isBest ? ' ✓' : ''}
-                      </span>
-                    </div>
-                  `;
-                }).join('')}
-              </div>
-
-              <div class="p-3.5 rounded-xl bg-blue-50/70 border border-blue-200/80 text-xs text-slate-700 leading-relaxed">
-                <strong class="text-blue-900">Pembahasan:</strong> ${escapeHtml(activeItem.explanation || 'Pembahasan belum tersedia.')}
-              </div>
-
-              <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
-                <button type="button" onclick="selectReviewQuestionIndex(${AppState.reviewSelectedIndex - 1})" ${AppState.reviewSelectedIndex <= 0 ? 'disabled' : ''} class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold disabled:opacity-40 hover:bg-slate-200 transition">
-                  ← Sebelumnya
-                </button>
-                <span class="font-semibold text-slate-500">Nomor ${AppState.reviewSelectedIndex + 1} dari ${filtered.length}</span>
-                <button type="button" onclick="selectReviewQuestionIndex(${AppState.reviewSelectedIndex + 1})" ${AppState.reviewSelectedIndex >= filtered.length - 1 ? 'disabled' : ''} class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold disabled:opacity-40 hover:bg-slate-200 transition">
-                  Berikutnya →
-                </button>
-              </div>
             </div>
-          ` : ''}
+
+            <!-- Tampilan Pembahasan 1 Nomor Terpilih -->
+            ${activeItem ? `
+              <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-3 shadow-2xs">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
+                  <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-white font-bold text-xs">No. ${activeItem.num}</span>
+                    <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-800 font-semibold text-xs">${escapeHtml(activeItem.category)}</span>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${activeItem.isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                    ${activeItem.isTkp ? `Poin Anda: ${activeItem.earnedPoints} / 5` : (activeItem.isCorrect ? 'Benar (+5)' : `Salah (Kunci: ${activeItem.correctAnswer})`)}
+                  </span>
+                </div>
+                <div class="text-xs sm:text-sm text-slate-800 font-medium leading-relaxed">${renderRichQuestionText(activeItem)}</div>
+                <div class="space-y-1.5 text-xs">
+                  ${Object.entries(activeItem.options || {}).map(([key, val]) => {
+                    const isUser = activeItem.userAnswer === key;
+                    const isBest = activeItem.isTkp ? (activeItem.scores && activeItem.scores[key] === 5) : (activeItem.correctAnswer === key);
+                    let cls = 'bg-slate-50 border-slate-200 text-slate-700';
+                    if (isBest) cls = 'bg-emerald-50 border-emerald-400 text-emerald-950 font-semibold';
+                    else if (isUser && !isBest) cls = 'bg-rose-50 border-rose-400 text-rose-950 font-semibold';
+                    return `
+                      <div class="p-2.5 rounded-xl border ${cls} flex items-start justify-between gap-2">
+                        <span class="flex items-start gap-1.5 min-w-0"><strong>${key}.</strong> ${renderRichOptionText(activeItem, key, val)}</span>
+                        <span class="shrink-0 text-[11px] font-bold">
+                          ${activeItem.isTkp && activeItem.scores ? `[${activeItem.scores[key] || 0} Poin]` : ''}
+                          ${isUser ? ' (Pilihan Anda)' : ''}
+                          ${isBest ? ' ✓' : ''}
+                        </span>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+                <div class="p-3.5 rounded-xl bg-blue-50/70 border border-blue-200 text-xs text-slate-700 leading-relaxed">
+                  <strong class="text-blue-900">Pembahasan:</strong> ${renderRichExplanationText(activeItem)}
+                </div>
+
+                <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+                  <button type="button" onclick="selectReviewQuestionIndex(${AppState.reviewSelectedIndex - 1})" ${AppState.reviewSelectedIndex <= 0 ? 'disabled' : ''} class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold disabled:opacity-40 hover:bg-slate-200 transition">
+                    ← Soal Sebelumnya
+                  </button>
+                  <span class="text-xs font-semibold text-slate-500">${AppState.reviewSelectedIndex + 1} dari ${items.length}</span>
+                  <button type="button" onclick="selectReviewQuestionIndex(${AppState.reviewSelectedIndex + 1})" ${AppState.reviewSelectedIndex >= items.length - 1 ? 'disabled' : ''} class="px-3.5 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold disabled:opacity-40 hover:bg-blue-700 transition">
+                    Soal Berikutnya →
+                  </button>
+                </div>
+              </div>
+            ` : ''}
+          ` : `
+            <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs sm:text-sm text-slate-500">
+              Tidak ada butir soal pada filter ini.
+            </div>
+          `}
         </div>
       `;
     }
 
     /**
-     * 10. MESIN UJIAN SIMULASI CAT & EMBEDDED HTML VIEWER
+     * 10. SIMULASI UJIAN CAT & EMBEDDED HTML VIEWER
      */
-    const StartExamModalState = {
-      selectedMode: 'FULL'
-    };
-
-    function selectStartExamMode(mode) {
-      StartExamModalState.selectedMode = mode;
-      document.querySelectorAll('.start-mode-card').forEach(el => {
-        const isMatch = el.getAttribute('data-mode') === mode;
-        el.classList.toggle('border-blue-600', isMatch);
-        el.classList.toggle('bg-blue-50/80', isMatch);
-        el.classList.toggle('border-slate-200', !isMatch);
-        el.classList.toggle('bg-white', !isMatch);
-      });
-    }
-
-    function getSubtestDurationMinutes(fullMinutes, subCount, totalCount) {
-      if (!totalCount || subCount >= totalCount) return fullMinutes;
-      return Math.max(1, Math.round(fullMinutes * (subCount / totalCount)));
-    }
-
     function openStartExamModal(pkgId) {
-      const pkg = AppState.packages.find(p => p.id === pkgId);
-      if (!pkg) return;
-
+      const pkg = AppState.packages.find(p => p.id === pkgId) || DEFAULT_PACKAGE;
       if (pkg.rawHtml) {
-        openHtmlExamViewer(pkgId);
+        openHtmlExamViewer(pkg.id);
         return;
       }
 
       const examType = getPackageExamType(pkg);
-      const qs = pkg.questions || [];
-      const qCount = qs.length;
-      if (qCount === 0) {
-        showToast('Paket soal ini belum memiliki butir soal.', 'warning');
-        return;
-      }
-
-      StartExamModalState.selectedMode = 'FULL';
-      const fullDur = pkg.durationMinutes || 100;
-
-      const twkCount = qs.filter(q => (q.category || '').toUpperCase() === 'TWK').length;
-      const tiuCount = qs.filter(q => (q.category || '').toUpperCase() === 'TIU').length;
-      const tkpCount = qs.filter(q => (q.category || '').toUpperCase() === 'TKP').length;
-      const hasSkdSubtests = examType === 'SKD' && (twkCount > 0 || tiuCount > 0 || tkpCount > 0);
-
-      const modeSelectorHtml = hasSkdSubtests ? `
-        <div class="space-y-2">
-          <div class="text-xs font-bold text-slate-700">Pilih Mode Pengerjaan SKD:</div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <button type="button" data-mode="FULL" onclick="selectStartExamMode('FULL')" class="start-mode-card p-3 rounded-xl border-2 border-blue-600 bg-blue-50/80 text-left transition">
-              <div class="font-bold text-xs text-slate-900">Simulasi Penuh (Semua)</div>
-              <div class="text-[11px] text-slate-500 mt-0.5">${qCount} Soal • ${formatDurationHours(fullDur)}</div>
-            </button>
-            ${twkCount > 0 ? `
-              <button type="button" data-mode="TWK" onclick="selectStartExamMode('TWK')" class="start-mode-card p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-blue-300 text-left transition">
-                <div class="font-bold text-xs text-slate-900">TWK Saja</div>
-                <div class="text-[11px] text-slate-500 mt-0.5">${twkCount} Soal • ${formatDurationHours(getSubtestDurationMinutes(fullDur, twkCount, qCount))}</div>
-              </button>
-            ` : ''}
-            ${tiuCount > 0 ? `
-              <button type="button" data-mode="TIU" onclick="selectStartExamMode('TIU')" class="start-mode-card p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-blue-300 text-left transition">
-                <div class="font-bold text-xs text-slate-900">TIU Saja</div>
-                <div class="text-[11px] text-slate-500 mt-0.5">${tiuCount} Soal • ${formatDurationHours(getSubtestDurationMinutes(fullDur, tiuCount, qCount))}</div>
-              </button>
-            ` : ''}
-            ${tkpCount > 0 ? `
-              <button type="button" data-mode="TKP" onclick="selectStartExamMode('TKP')" class="start-mode-card p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-blue-300 text-left transition">
-                <div class="font-bold text-xs text-slate-900">TKP Saja</div>
-                <div class="text-[11px] text-slate-500 mt-0.5">${tkpCount} Soal • ${formatDurationHours(getSubtestDurationMinutes(fullDur, tkpCount, qCount))}</div>
-              </button>
-            ` : ''}
-          </div>
-        </div>
-      ` : '';
+      const qCount = pkg.questions ? pkg.questions.length : 0;
+      const durText = formatDurationHours(pkg.durationMinutes || 100);
 
       openModal(
-        'Mulai Simulasi Ujian CAT',
+        `Mulai Simulasi ${examType}`,
         `
-          <div class="space-y-3 text-xs sm:text-sm">
+          <div class="space-y-3">
             <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-              <div class="font-bold text-slate-900">${escapeHtml(pkg.title)}</div>
-              <div class="text-xs text-slate-500 mt-1">Kategori: <strong>${examType}</strong> • Jumlah: <strong>${qCount} Soal</strong> • Waktu: <strong>${formatDurationHours(fullDur)}</strong></div>
+              <div class="font-bold text-slate-900 text-sm">${escapeHtml(pkg.title)}</div>
+              <div class="text-xs text-slate-500 mt-1">Jumlah Soal: <strong>${qCount} Butir</strong> • Waktu: <strong>${durText}</strong></div>
             </div>
-            ${modeSelectorHtml}
-            <p class="text-xs text-slate-600">Sistem akan menghitung waktu mundur secara otomatis dan merekap skor beserta pembahasan lengkap setelah ujian selesai.</p>
+            <p class="text-xs text-slate-600">Sistem CAT akan menghitung mundur waktu pengerjaan secara otomatis dan menampilkan analisis nilai beserta pembahasan setelah ujian selesai.</p>
           </div>
         `,
         [
           { label: 'Batal' },
           {
-            label: 'Mulai Ujian Sekarang',
-            className: 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white hover:bg-blue-700 shadow transition',
-            onClick: () => startCatExam(pkg.id, StartExamModalState.selectedMode)
+            label: 'Mulai Sekarang',
+            className: 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white hover:bg-blue-700 transition',
+            onClick: () => startCatExam(pkg.id)
           }
         ]
       );
     }
 
-    function startCatExam(pkgId, mode = 'FULL') {
-      const pkg = AppState.packages.find(p => p.id === pkgId);
-      if (!pkg || !pkg.questions || pkg.questions.length === 0) return;
+    function startCatExam(pkgId) {
+      const pkg = AppState.packages.find(p => p.id === pkgId) || DEFAULT_PACKAGE;
+      const questions = JSON.parse(JSON.stringify(pkg.questions || []));
+      if (questions.length === 0) {
+        showToast('Paket soal tidak memiliki butir pertanyaan.', 'error');
+        return;
+      }
+
+      const examType = getPackageExamType(pkg);
+      const durationMins = pkg.durationMinutes || (examType === 'SKB' ? 90 : 100);
 
       if (AppState.exam.timerInterval) {
         clearInterval(AppState.exam.timerInterval);
       }
 
-      const examType = getPackageExamType(pkg);
-      const isSubtestMode = examType === 'SKD' && (mode === 'TWK' || mode === 'TIU' || mode === 'TKP');
-      const selectedQuestions = isSubtestMode
-        ? pkg.questions.filter(q => (q.category || '').toUpperCase() === mode)
-        : pkg.questions;
-
-      if (selectedQuestions.length === 0) {
-        showToast(`Tidak ada soal kategori ${mode} pada paket ini.`, 'warning');
-        return;
-      }
-
-      const fullDurationMins = pkg.durationMinutes || 100;
-      const activeDurationMins = isSubtestMode
-        ? getSubtestDurationMinutes(fullDurationMins, selectedQuestions.length, pkg.questions.length)
-        : fullDurationMins;
-      const durationSec = activeDurationMins * 60;
-      const displayTitle = isSubtestMode ? `${pkg.title} (${mode} Saja)` : pkg.title;
-
       AppState.exam = {
         active: true,
         packageId: pkg.id,
-        packageTitle: displayTitle,
+        packageTitle: pkg.title,
         examType,
-        mode: isSubtestMode ? mode : 'FULL',
-        questions: selectedQuestions.map((q, i) => ({ ...q, displayNum: i + 1 })),
+        mode: 'FULL',
+        questions,
         currentIndex: 0,
         answers: {},
         flags: {},
-        secondsRemaining: durationSec,
+        secondsRemaining: durationMins * 60,
         startTime: Date.now(),
         timerInterval: null
       };
 
-      const overlay = document.getElementById('exam-overlay');
-      const titleEl = document.getElementById('exam-title');
-      const subEl = document.getElementById('exam-subtitle');
-      const shortcutBar = document.getElementById('exam-category-shortcuts');
+      document.getElementById('exam-title').textContent = pkg.title;
+      document.getElementById('exam-subtitle').textContent = `${questions.length} Soal • Simulasi CAT ${examType}`;
+      document.getElementById('mobile-total-count').textContent = questions.length;
 
-      if (titleEl) titleEl.textContent = displayTitle;
-      if (subEl) subEl.textContent = `${AppState.exam.questions.length} Soal • Waktu ${formatDurationHours(activeDurationMins)}`;
-      if (shortcutBar) {
-        shortcutBar.classList.toggle('hidden', examType === 'SKB' || isSubtestMode);
+      const catShortcuts = document.getElementById('exam-category-shortcuts');
+      if (catShortcuts) {
+        catShortcuts.classList.toggle('hidden', examType === 'SKB');
       }
 
-      if (overlay) overlay.classList.remove('hidden');
+      document.getElementById('exam-overlay').classList.remove('hidden');
       renderExamQuestion();
-      renderExamGrid();
+      renderExamNumberGrid();
       updateExamTimerDisplay();
 
       AppState.exam.timerInterval = setInterval(() => {
@@ -4037,13 +4329,17 @@
     }
 
     function updateExamTimerDisplay() {
+      const secs = Math.max(0, AppState.exam.secondsRemaining);
+      const h = Math.floor(secs / 3600);
+      const m = Math.floor((secs % 3600) / 60);
+      const s = secs % 60;
+      const formatted = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
       const timerEl = document.getElementById('exam-timer');
-      if (!timerEl) return;
-      const sec = Math.max(0, AppState.exam.secondsRemaining);
-      const hours = Math.floor(sec / 3600);
-      const mins = Math.floor((sec % 3600) / 60);
-      const rem = sec % 60;
-      timerEl.textContent = `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+      if (timerEl) {
+        timerEl.textContent = formatted;
+        timerEl.classList.toggle('text-rose-400', secs <= 300);
+        timerEl.classList.toggle('text-amber-300', secs > 300);
+      }
     }
 
     function renderExamQuestion() {
@@ -4051,18 +4347,11 @@
       const q = ex.questions[ex.currentIndex];
       if (!q) return;
 
-      const numBadge = document.getElementById('q-number-badge');
-      const catBadge = document.getElementById('q-category-badge');
-      const textEl = document.getElementById('q-text');
+      document.getElementById('q-number-badge').textContent = `Soal No. ${ex.currentIndex + 1} / ${ex.questions.length}`;
+      document.getElementById('q-category-badge').textContent = `${q.category || ex.examType}${q.subtopic ? ' - ' + q.subtopic : ''}`;
+      document.getElementById('q-text').innerHTML = renderRichQuestionText(q);
+
       const figContainer = document.getElementById('q-figural-container');
-      const optsEl = document.getElementById('q-options');
-      const flagText = document.getElementById('btn-flag-text');
-      const prevBtn = document.getElementById('btn-prev-q');
-
-      if (numBadge) numBadge.textContent = `Soal No. ${q.displayNum}`;
-      if (catBadge) catBadge.textContent = `${q.category || ex.examType}${q.subtopic ? ' - ' + q.subtopic : ''}`;
-      if (textEl) textEl.textContent = q.text;
-
       if (figContainer) {
         if (q.figural && ex.packageId === DEFAULT_PACKAGE.id) {
           figContainer.innerHTML = renderFiguralSVG(q.num);
@@ -4074,47 +4363,77 @@
       }
 
       const selectedOpt = ex.answers[ex.currentIndex];
-      if (optsEl) {
-        optsEl.innerHTML = Object.entries(q.options || {}).map(([letter, label]) => {
-          const isSelected = selectedOpt === letter;
-          return `
-            <button type="button" onclick="selectExamOption('${letter}')" class="w-full text-left p-4 rounded-2xl border-2 transition flex items-start gap-3.5 ${isSelected ? 'border-blue-600 bg-blue-50/90 shadow-xs' : 'border-slate-200 bg-white hover:border-blue-300'}">
-              <span class="w-8 h-8 rounded-xl font-extrabold text-xs flex items-center justify-center shrink-0 ${isSelected ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700'}">${letter}</span>
-              <span class="text-xs sm:text-sm text-slate-800 leading-relaxed pt-1">${escapeHtml(label)}</span>
-            </button>
-          `;
-        }).join('');
-      }
+      const optionsContainer = document.getElementById('q-options');
+      optionsContainer.innerHTML = Object.entries(q.options || {}).map(([key, val]) => {
+        const isSelected = selectedOpt === key;
+        return `
+          <button type="button" onclick="selectExamAnswer('${key}')" class="w-full text-left p-4 rounded-2xl border-2 transition flex items-start gap-3.5 ${isSelected ? 'border-blue-600 bg-blue-50/90 shadow-xs' : 'border-slate-200 bg-white hover:border-blue-300'}">
+            <span class="w-8 h-8 rounded-xl font-extrabold text-xs flex items-center justify-center shrink-0 ${isSelected ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700'}">${key}</span>
+            <span class="text-xs sm:text-sm text-slate-800 font-medium leading-relaxed pt-1 flex-1 min-w-0">${renderRichOptionText(q, key, val)}</span>
+          </button>
+        `;
+      }).join('');
 
-      if (flagText) {
-        flagText.textContent = ex.flags[ex.currentIndex] ? 'Batal Ragu' : 'Ragu-ragu';
-      }
-      if (prevBtn) {
-        prevBtn.disabled = ex.currentIndex === 0;
-        prevBtn.classList.toggle('opacity-50', ex.currentIndex === 0);
-      }
+      const isFlagged = Boolean(ex.flags[ex.currentIndex]);
+      const flagText = document.getElementById('btn-flag-text');
+      if (flagText) flagText.textContent = isFlagged ? 'Batal Ragu' : 'Ragu-ragu';
 
-      updateExamCounts();
+      const prevBtn = document.getElementById('btn-prev-q');
+      if (prevBtn) prevBtn.disabled = ex.currentIndex === 0;
     }
 
-    function selectExamOption(letter) {
+    function renderExamNumberGrid() {
+      const ex = AppState.exam;
+      const grid = document.getElementById('exam-number-grid');
+      if (!grid) return;
+
+      const answeredCount = Object.keys(ex.answers).length;
+      const unansweredCount = ex.questions.length - answeredCount;
+
+      const gridAns = document.getElementById('grid-answered');
+      const gridUnans = document.getElementById('grid-unanswered');
+      const mobAns = document.getElementById('mobile-answered-count');
+      if (gridAns) gridAns.textContent = answeredCount;
+      if (gridUnans) gridUnans.textContent = unansweredCount;
+      if (mobAns) mobAns.textContent = answeredCount;
+
+      grid.innerHTML = ex.questions.map((_, idx) => {
+        const isCurrent = idx === ex.currentIndex;
+        const isAnswered = Boolean(ex.answers[idx]);
+        const isFlagged = Boolean(ex.flags[idx]);
+
+        let cls = 'bg-slate-200 text-slate-700';
+        if (isFlagged) cls = 'bg-amber-400 text-slate-950';
+        else if (isAnswered) cls = 'bg-emerald-500 text-white';
+
+        if (isCurrent) cls += ' ring-2 ring-blue-600 ring-offset-1';
+
+        return `
+          <button type="button" onclick="jumpToExamQuestion(${idx})" class="h-9 rounded-xl font-bold text-xs transition ${cls}">
+            ${idx + 1}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectExamAnswer(letter) {
       AppState.exam.answers[AppState.exam.currentIndex] = letter;
       renderExamQuestion();
-      renderExamGrid();
+      renderExamNumberGrid();
     }
 
     function toggleFlagQuestion() {
       const idx = AppState.exam.currentIndex;
       AppState.exam.flags[idx] = !AppState.exam.flags[idx];
       renderExamQuestion();
-      renderExamGrid();
+      renderExamNumberGrid();
     }
 
     function prevQuestion() {
       if (AppState.exam.currentIndex > 0) {
         AppState.exam.currentIndex -= 1;
         renderExamQuestion();
-        renderExamGrid();
+        renderExamNumberGrid();
       }
     }
 
@@ -4122,91 +4441,50 @@
       if (AppState.exam.currentIndex < AppState.exam.questions.length - 1) {
         AppState.exam.currentIndex += 1;
         renderExamQuestion();
-        renderExamGrid();
+        renderExamNumberGrid();
       } else {
         confirmFinishExam();
       }
     }
 
-    function jumpToQuestion(idx) {
-      if (idx >= 0 && idx < AppState.exam.questions.length) {
-        AppState.exam.currentIndex = idx;
-        renderExamQuestion();
-        renderExamGrid();
-        const panel = document.getElementById('question-grid-panel');
-        if (panel && window.innerWidth < 1024) {
-          panel.classList.add('hidden');
-        }
+    function jumpToExamQuestion(idx) {
+      AppState.exam.currentIndex = idx;
+      renderExamQuestion();
+      renderExamNumberGrid();
+      const panel = document.getElementById('question-grid-panel');
+      if (panel && window.innerWidth < 1024) {
+        panel.classList.add('hidden');
       }
     }
 
     function jumpToCategory(cat) {
       const idx = AppState.exam.questions.findIndex(q => (q.category || '').toUpperCase() === cat);
       if (idx !== -1) {
-        jumpToQuestion(idx);
-      } else {
-        showToast(`Soal kategori ${cat} tidak ditemukan pada paket ini.`, 'info');
+        jumpToExamQuestion(idx);
       }
     }
 
     function toggleQuestionDrawer() {
       const panel = document.getElementById('question-grid-panel');
-      if (panel) panel.classList.toggle('hidden');
-    }
-
-    function updateExamCounts() {
-      const total = AppState.exam.questions.length;
-      const answered = Object.keys(AppState.exam.answers).length;
-      const unanswered = total - answered;
-
-      const mAns = document.getElementById('mobile-answered-count');
-      const mTot = document.getElementById('mobile-total-count');
-      const gAns = document.getElementById('grid-answered');
-      const gUn = document.getElementById('grid-unanswered');
-
-      if (mAns) mAns.textContent = answered;
-      if (mTot) mTot.textContent = total;
-      if (gAns) gAns.textContent = answered;
-      if (gUn) gUn.textContent = unanswered;
-    }
-
-    function renderExamGrid() {
-      const gridEl = document.getElementById('exam-number-grid');
-      if (!gridEl) return;
-
-      gridEl.innerHTML = AppState.exam.questions.map((q, idx) => {
-        const isCurrent = idx === AppState.exam.currentIndex;
-        const isAnswered = Boolean(AppState.exam.answers[idx]);
-        const isFlagged = Boolean(AppState.exam.flags[idx]);
-
-        let cls = 'bg-slate-100 text-slate-700 border-slate-200';
-        if (isFlagged) cls = 'bg-amber-400 text-slate-950 border-amber-500';
-        else if (isAnswered) cls = 'bg-emerald-500 text-white border-emerald-600';
-
-        if (isCurrent) cls += ' ring-2 ring-blue-600 ring-offset-1';
-
-        return `
-          <button type="button" onclick="jumpToQuestion(${idx})" class="h-9 rounded-lg border font-bold text-xs flex items-center justify-center transition ${cls}">
-            ${q.displayNum}
-          </button>
-        `;
-      }).join('');
+      if (panel) {
+        panel.classList.toggle('hidden');
+        panel.classList.toggle('flex');
+      }
     }
 
     function confirmExitExam() {
       openModal(
-        'Keluar dari Sesi Ujian?',
-        '<p>Progres pengerjaan saat ini tidak akan disimpan jika Anda keluar sebelum menekan Selesai Ujian.</p>',
+        'Keluar dari Simulasi?',
+        '<p>Progres pengerjaan saat ini tidak akan disimpan apabila Anda keluar sebelum menyelesaikan ujian.</p>',
         [
-          { label: 'Lanjutkan Ujian' },
+          { label: 'Lanjut Mengerjakan' },
           {
-            label: 'Keluar',
+            label: 'Keluar Ujian',
             className: 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-rose-600 text-white hover:bg-rose-700 transition',
             onClick: () => {
               if (AppState.exam.timerInterval) clearInterval(AppState.exam.timerInterval);
               AppState.exam.active = false;
-              const overlay = document.getElementById('exam-overlay');
-              if (overlay) overlay.classList.add('hidden');
+              document.getElementById('exam-overlay').classList.add('hidden');
             }
           }
         ]
@@ -4214,17 +4492,20 @@
     }
 
     function confirmFinishExam() {
-      const total = AppState.exam.questions.length;
+      const totalQ = AppState.exam.questions.length;
       const answered = Object.keys(AppState.exam.answers).length;
-      const unanswered = total - answered;
+      const unanswered = totalQ - answered;
 
       openModal(
-        'Selesaikan & Hitung Skor Ujian?',
-        `<p>Anda telah menjawab <strong>${answered}</strong> dari <strong>${total}</strong> soal${unanswered > 0 ? ` (masih ada <strong class="text-rose-600">${unanswered}</strong> soal belum dijawab)` : ''}.</p>`,
+        'Selesaikan & Kumpulkan Jawaban?',
+        `
+          <p>Anda telah menjawab <strong>${answered}</strong> dari <strong>${totalQ}</strong> soal${unanswered > 0 ? ` (<span class="text-rose-600 font-semibold">${unanswered} soal belum dijawab</span>)` : ''}.</p>
+          <p class="mt-2 text-xs text-slate-500">Setelah dikumpulkan, sistem akan langsung menampilkan hasil skor dan pembahasan lengkap.</p>
+        `,
         [
           { label: 'Periksa Kembali' },
           {
-            label: 'Ya, Selesai & Lihat Hasil',
+            label: 'Kumpulkan Sekarang',
             className: 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700 transition',
             onClick: () => finishCatExam()
           }
@@ -4233,82 +4514,77 @@
     }
 
     async function finishCatExam() {
-      if (AppState.exam.timerInterval) clearInterval(AppState.exam.timerInterval);
       const ex = AppState.exam;
-      const isSkb = ex.examType === 'SKB';
+      if (ex.timerInterval) clearInterval(ex.timerInterval);
+      ex.active = false;
+      document.getElementById('exam-overlay').classList.add('hidden');
 
       let twk = 0;
       let tiu = 0;
       let tkp = 0;
-      let skbCorrect = 0;
+      let skbPoints = 0;
       const reviewItems = [];
 
       ex.questions.forEach((q, idx) => {
         const userAns = ex.answers[idx] || '';
         const cat = (q.category || ex.examType).toUpperCase();
-        const isTkp = cat === 'TKP' || Boolean(q.scores);
+        const isTkp = Boolean(q.scores) || cat === 'TKP';
 
         if (isTkp) {
-          const pts = (q.scores && userAns && q.scores[userAns]) ? q.scores[userAns] : 0;
+          const scoresMap = q.scores || { A: 5, B: 4, C: 3, D: 2, E: 1 };
+          const pts = userAns ? (scoresMap[userAns] || 0) : 0;
           tkp += pts;
           reviewItems.push({
-            num: q.displayNum,
-            category: cat,
+            num: idx + 1,
+            category: 'TKP',
             text: q.text,
+            html: q.html || null,
             options: q.options,
+            optionsHtml: q.optionsHtml || null,
             userAnswer: userAns,
-            scores: q.scores || {},
             isTkp: true,
+            scores: scoresMap,
             earnedPoints: pts,
             isCorrect: pts === 5,
-            explanation: q.explanation
+            explanation: q.explanation,
+            explanationHtml: q.explanationHtml || null
           });
         } else {
-          const correctAns = (q.answer || '').toUpperCase();
-          const isRight = Boolean(userAns) && userAns === correctAns;
-          if (isRight) {
-            if (isSkb) skbCorrect += 1;
-            else if (cat === 'TIU') tiu += 5;
-            else twk += 5;
+          const isCorrect = userAns && userAns === (q.answer || '').toUpperCase();
+          const pts = isCorrect ? 5 : 0;
+          if (ex.examType === 'SKB' || cat === 'SKB') {
+            skbPoints += pts;
+          } else if (cat === 'TIU') {
+            tiu += pts;
+          } else {
+            twk += pts;
           }
           reviewItems.push({
-            num: q.displayNum,
+            num: idx + 1,
             category: cat,
             text: q.text,
+            html: q.html || null,
             options: q.options,
+            optionsHtml: q.optionsHtml || null,
             userAnswer: userAns,
-            correctAnswer: correctAns,
+            correctAnswer: (q.answer || '').toUpperCase(),
             isTkp: false,
-            isCorrect: isRight,
-            explanation: q.explanation
+            earnedPoints: pts,
+            isCorrect: Boolean(isCorrect),
+            explanation: q.explanation,
+            explanationHtml: q.explanationHtml || null
           });
         }
       });
 
-      let totalScore = 0;
-      let passed = false;
+      const isSkb = ex.examType === 'SKB';
+      const total = isSkb ? Math.round((skbPoints / Math.max(1, ex.questions.length * 5)) * 500) : (twk + tiu + tkp);
+      const passed = isSkb
+        ? total >= 300
+        : (twk >= PASSING_GRADES.TWK && tiu >= PASSING_GRADES.TIU && tkp >= PASSING_GRADES.TKP);
 
-      if (isSkb) {
-        const totalQ = ex.questions.length || 1;
-        totalScore = totalQ === 100 ? skbCorrect * 5 : Math.round((skbCorrect / totalQ) * 500);
-        passed = totalScore >= 300;
-      } else {
-        totalScore = twk + tiu + tkp;
-        if (ex.mode === 'TWK') passed = twk >= PASSING_GRADES.TWK;
-        else if (ex.mode === 'TIU') passed = tiu >= PASSING_GRADES.TIU;
-        else if (ex.mode === 'TKP') passed = tkp >= PASSING_GRADES.TKP;
-        else passed = twk >= PASSING_GRADES.TWK && tiu >= PASSING_GRADES.TIU && tkp >= PASSING_GRADES.TKP;
-      }
-
-      const dateStr = new Date().toLocaleDateString('id-ID', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit'
-      });
-
-      const record = {
+      const dateStr = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+      const newRecord = {
         id: 'score-' + Date.now(),
         examType: ex.examType,
         packageTitle: ex.packageTitle,
@@ -4316,22 +4592,18 @@
         twk,
         tiu,
         tkp,
-        total: totalScore,
+        total,
         passed,
         reviewItems
       };
 
-      AppState.scoreHistory.push(record);
+      AppState.scoreHistory.push(newRecord);
       await saveScoresToStorage();
-
-      ex.active = false;
-      const overlay = document.getElementById('exam-overlay');
-      if (overlay) overlay.classList.add('hidden');
-
-      AppState.selectedReviewRecord = record;
+      AppState.selectedReviewRecord = newRecord;
       AppState.reviewFilter = 'ALL';
       AppState.reviewSelectedIndex = 0;
-      showToast(`Ujian selesai! Total skor Anda: ${totalScore}`, 'success');
+
+      showToast('Simulasi selesai! Hasil nilai telah tersimpan.', 'success');
       navigateTo('review');
     }
 
@@ -4340,57 +4612,38 @@
       if (!pkg || !pkg.rawHtml) return;
 
       AppState.activeHtmlPackageId = pkg.id;
-      const overlay = document.getElementById('html-viewer-overlay');
-      const titleEl = document.getElementById('html-viewer-title');
+      document.getElementById('html-viewer-title').textContent = pkg.title;
       const iframe = document.getElementById('html-exam-iframe');
-
-      if (titleEl) titleEl.textContent = pkg.title;
-      if (iframe) iframe.srcdoc = pkg.rawHtml;
-      if (overlay) overlay.classList.remove('hidden');
+      if (iframe) {
+        iframe.srcdoc = pkg.rawHtml;
+      }
+      document.getElementById('html-viewer-overlay').classList.remove('hidden');
     }
 
     function closeHtmlExamViewer() {
       const overlay = document.getElementById('html-viewer-overlay');
       const iframe = document.getElementById('html-exam-iframe');
-      if (iframe) iframe.srcdoc = '';
       if (overlay) overlay.classList.add('hidden');
-      AppState.activeHtmlPackageId = null;
+      if (iframe) iframe.srcdoc = '';
     }
 
     function finishHtmlExamAndRecordScore() {
       const pkg = AppState.packages.find(p => p.id === AppState.activeHtmlPackageId);
-      const title = pkg ? pkg.title : 'Simulasi HTML';
+      const title = pkg ? pkg.title : 'Tryout HTML';
       const examType = pkg ? getPackageExamType(pkg) : 'SKD';
       closeHtmlExamViewer();
       openManualScoreModal(title, examType);
     }
 
     /**
-     * 11. INISIALISASI APLIKASI
+     * 11. INISIALISASI APLIKASI SAAT HALAMAN DIMUAT
      */
     async function initApp() {
-      try {
-        const modalEl = document.getElementById('custom-modal');
-        if (modalEl) {
-          modalEl.addEventListener('click', (e) => {
-            if (e.target === modalEl) closeModal();
-          });
-        }
-        await loadAppStorage();
-        navigateTo('dashboard');
-      } catch (err) {
-        console.error('Init error:', err);
-        AppState.packages = [DEFAULT_PACKAGE];
-        AppState.scoreHistory = [];
-        navigateTo('dashboard');
-      }
+      await loadAppStorage();
+      navigateTo('dashboard');
     }
 
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', initApp);
-    } else {
-      initApp();
-    }
+    window.addEventListener('DOMContentLoaded', initApp);
   </script>
 </body>
 </html>
