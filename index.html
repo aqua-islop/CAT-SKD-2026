@@ -3,18 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0F172A" />
+  <meta name="theme-color" content="#2E2D25" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="SIMULASI SKD & SKB CPNS" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>SIMULASI SKD &amp; SKB CPNS — Dashboard &amp; Bank Soal</title>
+  <title>SIMULASI SKD &amp; SKB CPNS | Dashboard &amp; Bank Soal</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter -->
+  <!-- Google Fonts: Schibsted Grotesk -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <!-- Mammoth.js untuk membaca file .docx langsung di browser -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
   <script>
@@ -23,15 +23,9 @@
         theme: {
           extend: {
             fontFamily: {
-              sans: ['Inter', 'system-ui', 'sans-serif'],
+              sans: ['"Schibsted Grotesk"', 'system-ui', 'sans-serif'],
             },
-            colors: {
-              navy: {
-                800: '#1E293B',
-                900: '#0F172A',
-                950: '#090D16',
-              }
-            }
+            colors: {"slate": {"50": "#F7F5EF", "100": "#EFECE3", "200": "#E2DED2", "300": "#CDC8B9", "400": "#A19C8B", "500": "#7B7665", "600": "#5F5B4D", "700": "#4A473B", "800": "#3A382E", "900": "#2E2D25", "950": "#23221C"}, "blue": {"50": "#EEF3F8", "100": "#DCE7F1", "200": "#BDD1E4", "300": "#97B6D2", "400": "#6F96BC", "500": "#527BA5", "600": "#41648C", "700": "#355172", "800": "#2B415B", "900": "#223449", "950": "#1A2837"}, "indigo": {"50": "#EEF3F8", "100": "#DCE7F1", "200": "#BDD1E4", "300": "#97B6D2", "400": "#6F96BC", "500": "#527BA5", "600": "#41648C", "700": "#355172", "800": "#2B415B", "900": "#223449", "950": "#1A2837"}, "emerald": {"50": "#EDF4EE", "100": "#DBE9DE", "200": "#BAD4C0", "300": "#93B99C", "400": "#6B9E78", "500": "#4E8460", "600": "#3D6E4E", "700": "#315A40", "800": "#284933", "900": "#203A29", "950": "#172A1E"}, "teal": {"50": "#EDF4EE", "100": "#DBE9DE", "200": "#BAD4C0", "300": "#93B99C", "400": "#6B9E78", "500": "#4E8460", "600": "#3D6E4E", "700": "#315A40", "800": "#284933", "900": "#203A29", "950": "#172A1E"}, "amber": {"50": "#F8F1E2", "100": "#F1E4C6", "200": "#E6D1A0", "300": "#D9BB78", "400": "#C9A25A", "500": "#B58A3F", "600": "#98722F", "700": "#7A5A27", "800": "#5F4620", "900": "#4A371B", "950": "#372914"}, "rose": {"50": "#F8ECE9", "100": "#F1D9D3", "200": "#E5BDB4", "300": "#D49A8D", "400": "#C27968", "500": "#B05F4E", "600": "#A04A3D", "700": "#85392F", "800": "#6B2E26", "900": "#54241E", "950": "#3F1A15"}, "purple": {"50": "#EEF3F8", "100": "#DCE7F1", "200": "#BDD1E4", "300": "#97B6D2", "400": "#6F96BC", "500": "#527BA5", "600": "#41648C", "700": "#355172", "800": "#2B415B", "900": "#223449", "950": "#1A2837"}, "white": "#FCFBF8"}
           }
         }
       };
@@ -39,9 +33,9 @@
   </script>
   <style>
     body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: #F1F5F9;
-      color: #0F172A;
+      font-family: 'Schibsted Grotesk', system-ui, sans-serif;
+      background-color: #F2EFE7;
+      color: #2E2D25;
       -webkit-tap-highlight-color: transparent;
     }
     ::-webkit-scrollbar {
@@ -49,15 +43,16 @@
       height: 6px;
     }
     ::-webkit-scrollbar-track {
-      background: #F1F5F9;
+      background: #F2EFE7;
     }
     ::-webkit-scrollbar-thumb {
-      background: #CBD5E1;
-      border-radius: 9999px;
+      background: #CDC8B9;
     }
     ::-webkit-scrollbar-thumb:hover {
-      background: #94A3B8;
+      background: #A19C8B;
     }
+    *, *::before, *::after { border-radius: 0 !important; }
+    #exam-overlay { height: 100dvh; }
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
@@ -70,22 +65,21 @@
       border-collapse: collapse;
       margin: 0.75rem 0;
       font-size: 0.8125rem;
-      background-color: #FFFFFF;
+      background-color: #FCFBF8;
     }
     .rich-content th, .rich-content td {
-      border: 1px solid #CBD5E1;
+      border: 1px solid #CDC8B9;
       padding: 0.45rem 0.65rem;
       text-align: left;
       vertical-align: top;
     }
     .rich-content th {
-      background-color: #F8FAFC;
+      background-color: #F7F5EF;
       font-weight: 700;
     }
     .rich-content img {
       max-width: 100%;
       height: auto;
-      border-radius: 0.5rem;
       margin: 0.5rem 0;
       display: block;
     }
@@ -93,7 +87,6 @@
       max-width: 100%;
       max-height: 220px;
       height: auto;
-      border-radius: 0.5rem;
       margin: 0.35rem 0;
       display: block;
     }
@@ -102,10 +95,10 @@
       border-collapse: collapse;
       margin: 0.4rem 0;
       font-size: 0.75rem;
-      background-color: #FFFFFF;
+      background-color: #FCFBF8;
     }
     .rich-content-inline th, .rich-content-inline td {
-      border: 1px solid #CBD5E1;
+      border: 1px solid #CDC8B9;
       padding: 0.3rem 0.5rem;
       text-align: left;
     }
@@ -131,83 +124,80 @@
     body.glass-borders-on #app-content .bg-white,
     body.glass-borders-on #exam-overlay .bg-white\/95,
     body.glass-borders-on #exam-overlay .bg-white {
-      background-color: rgba(255, 255, 255, 0.72) !important;
+      background-color: rgba(252, 251, 248, 0.72) !important;
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
     }
     body.glass-borders-on #app-content .bg-blue-50\/50 {
-      background-color: rgba(239, 246, 255, 0.68) !important;
+      background-color: rgba(238, 243, 248, 0.68) !important;
     }
     body.glass-borders-on #app-content .bg-emerald-50\/50 {
-      background-color: rgba(236, 253, 245, 0.68) !important;
+      background-color: rgba(237, 244, 238, 0.68) !important;
     }
     body.glass-borders-on #app-content .bg-slate-50\/80,
     body.glass-borders-on #app-content .bg-slate-50\/90,
     body.glass-borders-on #app-content .bg-slate-50 {
-      background-color: rgba(248, 250, 252, 0.65) !important;
+      background-color: rgba(247, 245, 239, 0.65) !important;
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col md:flex-row overflow-x-hidden pb-20 md:pb-0">
+<body class="min-h-[100dvh] flex flex-col md:flex-row overflow-x-hidden pb-20 md:pb-0">
 
   <!-- ==================== SIDEBAR DESKTOP ==================== -->
   <aside id="desktop-sidebar" class="hidden md:flex md:w-72 md:flex-col md:fixed md:inset-y-0 bg-slate-900 text-white z-30 shadow-xl">
-    <div class="p-6 border-b border-slate-800 flex items-center gap-3">
-      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-lg shrink-0">
+    <div class="p-4 flex items-center gap-3">
+      <div class="w-10 h-10 bg-blue-600 flex items-center justify-center shadow-lg shrink-0">
         <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
         </svg>
       </div>
-      <div>
-        <h1 class="font-bold text-sm tracking-tight leading-tight">SIMULASI SKD &amp; SKB CPNS</h1>
-        <p class="text-xs text-slate-400">Sesuai KepmenPANRB No. 674</p>
-      </div>
+      <h1 class="sr-only">SIMULASI SKD &amp; SKB CPNS</h1>
     </div>
 
-    <nav class="flex-1 px-4 py-6 space-y-2">
-      <button onclick="navigateTo('dashboard')" data-nav="dashboard" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
+    <nav class="flex-1 px-4 py-4 space-y-2">
+      <button onclick="navigateTo('dashboard')" data-nav="dashboard" class="nav-btn w-full flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
         Beranda Dashboard
       </button>
 
-      <button onclick="navigateTo('packages')" data-nav="packages" class="nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
+      <button onclick="navigateTo('packages')" data-nav="packages" class="nav-btn w-full flex items-center justify-between px-4 py-3 text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
         <span class="flex items-center gap-3">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
           Bank Soal
         </span>
-        <span id="sidebar-pkg-count" class="bg-blue-600 text-white text-xs font-bold px-2 py-0.5 rounded-full">1</span>
+        <span id="sidebar-pkg-count" class="bg-blue-600 text-white text-xs font-bold px-2 py-0.5">1</span>
       </button>
 
-      <button onclick="navigateTo('upload')" data-nav="upload" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
+      <button onclick="navigateTo('upload')" data-nav="upload" class="nav-btn w-full flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
         Unggah Soal Baru
       </button>
 
-      <button onclick="navigateTo('scores')" data-nav="scores" class="nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
+      <button onclick="navigateTo('scores')" data-nav="scores" class="nav-btn w-full flex items-center justify-between px-4 py-3 text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
         <span class="flex items-center gap-3">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
           Pencatatan &amp; Skor
         </span>
-        <span id="sidebar-score-count" class="bg-emerald-600 text-white text-xs font-bold px-2 py-0.5 rounded-full">0</span>
+        <span id="sidebar-score-count" class="bg-emerald-600 text-white text-xs font-bold px-2 py-0.5">0</span>
       </button>
     </nav>
 
-    <div class="p-4 m-4 rounded-2xl bg-slate-800/80 border border-slate-700/70">
+    <div class="p-4 m-4 bg-slate-800/80">
       <div class="flex items-center gap-2 text-xs font-semibold text-amber-400 mb-1.5">
         <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
         Ambang Batas SKD 2026
       </div>
       <div class="grid grid-cols-3 gap-1.5 text-center text-xs">
-        <div class="bg-slate-900/90 p-2 rounded-lg">
-          <div class="text-slate-400 text-[10px]">TWK</div>
+        <div class="bg-slate-900/90 p-2">
+          <div class="text-slate-400 text-[11px]">TWK</div>
           <div class="font-bold text-white">65</div>
         </div>
-        <div class="bg-slate-900/90 p-2 rounded-lg">
-          <div class="text-slate-400 text-[10px]">TIU</div>
+        <div class="bg-slate-900/90 p-2">
+          <div class="text-slate-400 text-[11px]">TIU</div>
           <div class="font-bold text-white">80</div>
         </div>
-        <div class="bg-slate-900/90 p-2 rounded-lg">
-          <div class="text-slate-400 text-[10px]">TKP</div>
+        <div class="bg-slate-900/90 p-2">
+          <div class="text-slate-400 text-[11px]">TKP</div>
           <div class="font-bold text-white">166</div>
         </div>
       </div>
@@ -215,44 +205,34 @@
   </aside>
 
   <!-- ==================== MOBILE TOP HEADER ==================== -->
-  <header id="mobile-header" class="md:hidden sticky top-0 z-30 bg-slate-900 text-white px-4 py-3.5 flex items-center justify-between shadow-md">
-    <div class="flex items-center gap-2.5">
-      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center">
-        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-      </div>
-      <div>
-        <h1 class="font-bold text-sm leading-tight">SIMULASI SKD &amp; SKB CPNS</h1>
-        <p class="text-[11px] text-slate-400">Sesuai KepmenPANRB No. 674</p>
-      </div>
-    </div>
-  </header>
+  <header id="mobile-header" class="sr-only"><h1>SIMULASI SKD &amp; SKB CPNS</h1></header>
 
   <!-- ==================== MAIN CONTENT AREA ==================== -->
-  <main id="main-wrapper" class="relative flex-1 md:pl-72 min-h-screen flex flex-col">
+  <main id="main-wrapper" class="relative flex-1 md:pl-72 min-h-[100dvh] flex flex-col">
     <!-- Background Tema Kustom -->
     <div id="custom-theme-bg-main" class="hidden fixed inset-0 md:left-72 z-0"></div>
-    <div id="app-content" class="relative z-10 flex-1 max-w-6xl w-full mx-auto p-3.5 sm:p-6 lg:p-8">
-      <div class="flex items-center justify-center py-20 text-slate-500 text-sm">Memuat Dashboard...</div>
+    <div id="app-content" class="relative z-10 flex-1 max-w-6xl w-full mx-auto p-3.5 sm:p-5 lg:p-6">
+      <div class="flex items-center justify-center py-10 text-slate-500 text-sm">Memuat...</div>
     </div>
   </main>
 
   <!-- ==================== MOBILE BOTTOM NAVIGATION ==================== -->
-  <nav id="mobile-bottom-nav" class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 flex justify-around items-center px-1 py-1.5 shadow-[0_-4px_12px_rgba(0,0,0,0.05)]">
-    <button onclick="navigateTo('dashboard')" data-mnav="dashboard" class="mnav-btn flex flex-col items-center justify-center py-1.5 px-3 rounded-xl text-slate-500 min-w-[68px]">
+  <nav id="mobile-bottom-nav" class="md:hidden fixed bottom-0 inset-x-0 bg-white z-30 flex justify-around items-center px-1 py-1.5 shadow-[0_-4px_12px_rgba(0,0,0,0.05)]">
+    <button onclick="navigateTo('dashboard')" data-mnav="dashboard" class="mnav-btn flex flex-col items-center justify-center py-1.5 px-3 text-slate-500 min-w-[68px]">
       <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-      <span class="text-[11px] font-medium">Beranda</span>
+      <span class="text-xs font-medium">Beranda</span>
     </button>
-    <button onclick="navigateTo('packages')" data-mnav="packages" class="mnav-btn flex flex-col items-center justify-center py-1.5 px-3 rounded-xl text-slate-500 min-w-[68px]">
+    <button onclick="navigateTo('packages')" data-mnav="packages" class="mnav-btn flex flex-col items-center justify-center py-1.5 px-3 text-slate-500 min-w-[68px]">
       <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
-      <span class="text-[11px] font-medium">Bank Soal</span>
+      <span class="text-xs font-medium">Bank Soal</span>
     </button>
-    <button onclick="navigateTo('upload')" data-mnav="upload" class="mnav-btn flex flex-col items-center justify-center py-1.5 px-3 rounded-xl text-slate-500 min-w-[68px]">
+    <button onclick="navigateTo('upload')" data-mnav="upload" class="mnav-btn flex flex-col items-center justify-center py-1.5 px-3 text-slate-500 min-w-[68px]">
       <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
-      <span class="text-[11px] font-medium">Unggah</span>
+      <span class="text-xs font-medium">Unggah</span>
     </button>
-    <button onclick="navigateTo('scores')" data-mnav="scores" class="mnav-btn flex flex-col items-center justify-center py-1.5 px-3 rounded-xl text-slate-500 min-w-[68px]">
+    <button onclick="navigateTo('scores')" data-mnav="scores" class="mnav-btn flex flex-col items-center justify-center py-1.5 px-3 text-slate-500 min-w-[68px]">
       <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-      <span class="text-[11px] font-medium">Skor</span>
+      <span class="text-xs font-medium">Skor</span>
     </button>
   </nav>
 
@@ -263,60 +243,60 @@
 
     <div class="relative z-10 bg-slate-900 text-white px-4 py-3 flex items-center justify-between shadow-lg shrink-0">
       <div class="flex items-center gap-3 min-w-0">
-        <button onclick="confirmExitExam()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition" title="Keluar Ujian">
+        <button onclick="confirmExitExam()" class="p-2 bg-slate-800 hover:bg-slate-700 text-slate-200 transition" title="Keluar Ujian">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
         <div class="truncate">
           <div id="exam-title" class="font-bold text-sm sm:text-base truncate">SIMULASI SKD &amp; SKB CPNS</div>
-          <div id="exam-subtitle" class="text-xs text-slate-400">110 Soal • Sistem Simulasi CAT</div>
+          <div id="exam-subtitle" class="text-xs text-slate-400">110 soal, simulasi CAT</div>
         </div>
       </div>
 
       <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-        <div id="exam-timer-box" class="bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-xl flex items-center gap-2">
-          <svg class="w-4 h-4 text-amber-400 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <div id="exam-timer-box" class="bg-slate-800 px-3 py-1.5 flex items-center gap-2">
+          <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
           <span id="exam-timer" class="font-mono font-bold text-sm sm:text-base text-amber-300">01:40:00</span>
         </div>
 
-        <button onclick="confirmFinishExam()" class="bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-semibold text-xs sm:text-sm px-3.5 py-2 rounded-xl shadow transition">
+        <button onclick="confirmFinishExam()" class="bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-semibold text-xs sm:text-sm px-3.5 py-2 shadow transition">
           Selesai Ujian
         </button>
       </div>
     </div>
 
     <div class="relative z-10 flex-1 flex flex-col lg:flex-row overflow-hidden">
-      <div class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+      <div class="flex-1 overflow-y-auto p-4 sm:p-5 lg:p-6">
         <div class="max-w-3xl mx-auto">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
             <div class="flex items-center gap-2">
-              <span id="q-number-badge" class="bg-slate-900 text-white font-bold text-xs sm:text-sm px-3 py-1.5 rounded-xl">Soal No. 1</span>
-              <span id="q-category-badge" class="bg-blue-100 text-blue-800 font-semibold text-xs px-3 py-1.5 rounded-xl">TWK - Nasionalisme</span>
+              <span id="q-number-badge" class="bg-slate-900 text-white font-bold text-xs sm:text-sm px-3 py-1.5">Soal No. 1</span>
+              <span id="q-category-badge" class="bg-blue-100 text-blue-800 font-semibold text-xs px-3 py-1.5">TWK - Nasionalisme</span>
             </div>
-            <button onclick="toggleQuestionDrawer()" class="lg:hidden bg-white border border-slate-300 text-slate-700 font-semibold text-xs px-3 py-1.5 rounded-xl flex items-center gap-1.5 shadow-sm">
+            <button onclick="toggleQuestionDrawer()" class="lg:hidden bg-slate-100 text-slate-700 font-semibold text-xs px-3 py-1.5 flex items-center gap-1.5 shadow-sm">
               <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
               Daftar Nomor (<span id="mobile-answered-count">0</span>/<span id="mobile-total-count">110</span>)
             </button>
           </div>
 
-          <div class="bg-white/95 rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm mb-5">
+          <article class="bg-white/95 p-4 sm:p-5 shadow-sm mb-3">
             <div id="q-text" class="rich-content text-slate-800 text-sm sm:text-base leading-relaxed font-medium overflow-x-auto"></div>
-            <div id="q-figural-container" class="hidden mt-5 pt-4 border-t border-slate-100 overflow-x-auto"></div>
-          </div>
+            <div id="q-figural-container" class="hidden mt-4 pt-4 overflow-x-auto"></div>
+          </article>
 
-          <div id="q-options" class="space-y-3 mb-6"></div>
+          <div id="q-options" class="space-y-3 mb-4"></div>
 
-          <div class="flex flex-wrap items-center justify-between gap-3 pt-2 pb-10">
-            <button id="btn-prev-q" onclick="prevQuestion()" class="px-4 py-3 rounded-xl bg-white border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50 active:scale-95 transition flex items-center gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2 pb-6">
+            <button id="btn-prev-q" onclick="prevQuestion()" class="px-4 py-3 bg-slate-100 text-slate-700 font-semibold text-sm hover:bg-slate-200 active:scale-95 transition flex items-center gap-2">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
               Sebelumnya
             </button>
 
-            <button id="btn-flag-q" onclick="toggleFlagQuestion()" class="px-4 py-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-800 font-semibold text-sm hover:bg-amber-100 active:scale-95 transition flex items-center gap-2">
+            <button id="btn-flag-q" onclick="toggleFlagQuestion()" class="px-4 py-3 bg-amber-50 text-amber-800 font-semibold text-sm hover:bg-amber-100 active:scale-95 transition flex items-center gap-2">
               <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M3 6a3 3 0 013-3h10a1 1 0 01.8 1.6L14.25 8l2.55 3.4A1 1 0 0116 13H6a1 1 0 00-1 1v3a1 1 0 11-2 0V6z"/></svg>
               <span id="btn-flag-text">Ragu-ragu</span>
             </button>
 
-            <button id="btn-next-q" onclick="nextQuestion()" class="px-5 py-3 rounded-xl bg-blue-600 text-white font-semibold text-sm hover:bg-blue-700 active:scale-95 transition flex items-center gap-2 shadow-sm">
+            <button id="btn-next-q" onclick="nextQuestion()" class="px-5 py-3 bg-blue-600 text-white font-semibold text-sm hover:bg-blue-700 active:scale-95 transition flex items-center gap-2 shadow-sm">
               Simpan &amp; Lanjutkan
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
             </button>
@@ -324,27 +304,27 @@
         </div>
       </div>
 
-      <div id="question-grid-panel" class="hidden lg:flex lg:w-80 bg-white/95 border-l border-slate-200 flex-col shrink-0 fixed lg:static inset-0 z-40">
-        <div class="p-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+      <div id="question-grid-panel" class="hidden lg:flex lg:w-80 bg-white/95 flex-col shrink-0 fixed lg:static inset-0 z-40">
+        <div class="p-4 flex items-center justify-between bg-slate-50">
           <div>
             <h3 class="font-bold text-sm text-slate-800">Navigasi Nomor Soal</h3>
-            <p class="text-xs text-slate-500 mt-0.5">Dijawab: <strong id="grid-answered" class="text-emerald-600">0</strong> • Belum: <strong id="grid-unanswered" class="text-rose-600">110</strong></p>
+            <p class="text-xs text-slate-500 mt-0.5">Dijawab: <strong id="grid-answered" class="text-emerald-600">0</strong> / Belum: <strong id="grid-unanswered" class="text-rose-600">110</strong></p>
           </div>
-          <button onclick="toggleQuestionDrawer()" class="lg:hidden p-2 rounded-xl bg-slate-200 text-slate-700">
+          <button onclick="toggleQuestionDrawer()" class="lg:hidden p-2 bg-slate-200 text-slate-700">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
           </button>
         </div>
 
-        <div id="exam-category-shortcuts" class="px-4 py-2.5 border-b border-slate-100 flex gap-1.5 text-xs bg-white">
-          <button onclick="jumpToCategory('TWK')" class="flex-1 py-1.5 rounded-lg bg-blue-50 text-blue-700 font-semibold hover:bg-blue-100">TWK</button>
-          <button onclick="jumpToCategory('TIU')" class="flex-1 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 font-semibold hover:bg-indigo-100">TIU</button>
-          <button onclick="jumpToCategory('TKP')" class="flex-1 py-1.5 rounded-lg bg-purple-50 text-purple-700 font-semibold hover:bg-purple-100">TKP</button>
+        <div id="exam-category-shortcuts" class="px-4 py-2.5 flex gap-1.5 text-xs bg-white">
+          <button onclick="jumpToCategory('TWK')" class="flex-1 py-1.5 bg-blue-50 text-blue-700 font-semibold hover:bg-blue-100">TWK</button>
+          <button onclick="jumpToCategory('TIU')" class="flex-1 py-1.5 bg-indigo-50 text-indigo-700 font-semibold hover:bg-indigo-100">TIU</button>
+          <button onclick="jumpToCategory('TKP')" class="flex-1 py-1.5 bg-purple-50 text-purple-700 font-semibold hover:bg-purple-100">TKP</button>
         </div>
 
-        <div class="px-4 py-2 border-b border-slate-100 flex items-center justify-between text-[11px] text-slate-600">
-          <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> Dijawab</span>
-          <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-amber-400 inline-block"></span> Ragu</span>
-          <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-slate-200 inline-block"></span> Kosong</span>
+        <div class="px-4 py-2 flex items-center justify-between text-xs text-slate-600">
+          <span class="flex items-center gap-1"><span class="w-3 h-3 bg-emerald-500 inline-block"></span> Dijawab</span>
+          <span class="flex items-center gap-1"><span class="w-3 h-3 bg-amber-400 inline-block"></span> Ragu</span>
+          <span class="flex items-center gap-1"><span class="w-3 h-3 bg-slate-200 inline-block"></span> Kosong</span>
         </div>
 
         <div id="exam-number-grid" class="flex-1 overflow-y-auto p-4 grid grid-cols-5 gap-2 content-start"></div>
@@ -354,32 +334,32 @@
 
   <!-- ==================== FULLSCREEN EMBEDDED HTML EXAM VIEWER ==================== -->
   <div id="html-viewer-overlay" class="hidden fixed inset-0 bg-slate-900 z-50 flex flex-col">
-    <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between border-b border-slate-700 shrink-0 shadow-lg">
+    <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between shrink-0 shadow-lg">
       <div class="flex items-center gap-3 min-w-0">
-        <button onclick="closeHtmlExamViewer()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition flex items-center gap-1.5 text-xs font-semibold">
+        <button onclick="closeHtmlExamViewer()" class="p-2 bg-slate-800 hover:bg-slate-700 text-slate-200 transition flex items-center gap-1.5 text-xs font-semibold">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
           Dashboard
         </button>
         <div class="truncate">
           <div id="html-viewer-title" class="font-bold text-sm sm:text-base truncate">Ujian HTML Tersimpan</div>
-          <div id="html-viewer-subtitle" class="text-[11px] text-slate-400 truncate">File HTML Interaktif • Tersimpan di Perangkat</div>
+          <div id="html-viewer-subtitle" class="text-xs text-slate-400 truncate">File HTML, tersimpan di perangkat</div>
         </div>
       </div>
       <div class="flex items-center gap-2 shrink-0">
-        <button onclick="finishHtmlExamAndRecordScore()" class="bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl shadow transition flex items-center gap-1.5">
+        <button onclick="finishHtmlExamAndRecordScore()" class="bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold text-xs sm:text-sm px-3.5 py-2 shadow transition flex items-center gap-1.5">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
           Selesai &amp; Catat Skor
         </button>
       </div>
     </div>
-    <iframe id="html-exam-iframe" class="flex-1 w-full h-full bg-white border-0" sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-popups"></iframe>
+    <iframe id="html-exam-iframe" class="flex-1 w-full h-full bg-white" sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-popups"></iframe>
   </div>
 
   <!-- ==================== CUSTOM MODAL & TOAST ==================== -->
   <div id="custom-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 animate-fade-in my-auto">
+    <div class="bg-white max-w-lg w-full p-4 shadow-2xl animate-fade-in my-auto">
       <h3 id="modal-title" class="text-lg font-bold text-slate-900 mb-2">Konfirmasi</h3>
-      <div id="modal-body" class="text-sm text-slate-600 mb-6 leading-relaxed"></div>
+      <div id="modal-body" class="text-sm text-slate-600 mb-4 leading-relaxed"></div>
       <div id="modal-actions" class="flex flex-wrap justify-end gap-2.5"></div>
     </div>
   </div>
@@ -400,7 +380,7 @@
     const DEFAULT_PACKAGE = {
       id: 'pkg-skd-default-2026',
       examType: 'SKD',
-      title: 'Paket Tryout SKD CPNS 2026 — Standar CAT BKN',
+      title: 'Paket Tryout SKD CPNS 2026, Standar CAT BKN',
       fileName: 'Paket_Bawaan_SKD_2026.docx',
       regulation: 'Sesuai KepmenPANRB No. 674',
       uploadedAt: 'Bawaan Sistem',
@@ -2350,34 +2330,34 @@
 
     function renderFiguralSVG(num) {
       return `
-        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 inline-block">
+        <div class="p-3 bg-slate-50 inline-block">
           <svg width="320" height="84" viewBox="0 0 320 84" class="max-w-full h-auto">
             <!-- Kotak 1: Panah Atas + 1 titik -->
-            <rect x="6" y="10" width="64" height="64" rx="10" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/>
-            <line x1="38" y1="54" x2="38" y2="24" stroke="#1E293B" stroke-width="2.5" stroke-linecap="round"/>
-            <polygon points="38,18 32,28 44,28" fill="#2563EB"/>
-            <circle cx="22" cy="58" r="3.5" fill="#0F172A"/>
+            <rect x="6" y="10" width="64" height="64" rx="10" fill="#FCFBF8" stroke="#A19C8B" stroke-width="1.5"/>
+            <line x1="38" y1="54" x2="38" y2="24" stroke="#3A382E" stroke-width="2.5" stroke-linecap="round"/>
+            <polygon points="38,18 32,28 44,28" fill="#41648C"/>
+            <circle cx="22" cy="58" r="3.5" fill="#2E2D25"/>
 
             <!-- Kotak 2: Panah Kanan + 2 titik -->
-            <rect x="86" y="10" width="64" height="64" rx="10" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/>
-            <line x1="102" y1="42" x2="132" y2="42" stroke="#1E293B" stroke-width="2.5" stroke-linecap="round"/>
-            <polygon points="138,42 128,36 128,48" fill="#2563EB"/>
-            <circle cx="102" cy="24" r="3.5" fill="#0F172A"/>
-            <circle cx="114" cy="24" r="3.5" fill="#0F172A"/>
+            <rect x="86" y="10" width="64" height="64" rx="10" fill="#FCFBF8" stroke="#A19C8B" stroke-width="1.5"/>
+            <line x1="102" y1="42" x2="132" y2="42" stroke="#3A382E" stroke-width="2.5" stroke-linecap="round"/>
+            <polygon points="138,42 128,36 128,48" fill="#41648C"/>
+            <circle cx="102" cy="24" r="3.5" fill="#2E2D25"/>
+            <circle cx="114" cy="24" r="3.5" fill="#2E2D25"/>
 
             <!-- Kotak 3: Panah Bawah + 3 titik -->
-            <rect x="166" y="10" width="64" height="64" rx="10" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/>
-            <line x1="198" y1="24" x2="198" y2="54" stroke="#1E293B" stroke-width="2.5" stroke-linecap="round"/>
-            <polygon points="198,60 192,50 204,50" fill="#2563EB"/>
-            <circle cx="180" cy="24" r="3.5" fill="#0F172A"/>
-            <circle cx="180" cy="36" r="3.5" fill="#0F172A"/>
-            <circle cx="180" cy="48" r="3.5" fill="#0F172A"/>
+            <rect x="166" y="10" width="64" height="64" rx="10" fill="#FCFBF8" stroke="#A19C8B" stroke-width="1.5"/>
+            <line x1="198" y1="24" x2="198" y2="54" stroke="#3A382E" stroke-width="2.5" stroke-linecap="round"/>
+            <polygon points="198,60 192,50 204,50" fill="#41648C"/>
+            <circle cx="180" cy="24" r="3.5" fill="#2E2D25"/>
+            <circle cx="180" cy="36" r="3.5" fill="#2E2D25"/>
+            <circle cx="180" cy="48" r="3.5" fill="#2E2D25"/>
 
             <!-- Kotak 4: Tanda Tanya -->
-            <rect x="246" y="10" width="64" height="64" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="2" stroke-dasharray="4 3"/>
-            <text x="278" y="49" text-anchor="middle" font-size="24" font-weight="800" fill="#2563EB">?</text>
+            <rect x="246" y="10" width="64" height="64" rx="10" fill="#EEF3F8" stroke="#41648C" stroke-width="2" stroke-dasharray="4 3"/>
+            <text x="278" y="49" text-anchor="middle" font-size="24" font-weight="800" fill="#41648C">?</text>
           </svg>
-          <div class="text-[10px] text-slate-500 mt-1">Ilustrasi Soal Figural No. ${num}</div>
+          <div class="text-[11px] text-slate-500 mt-1">Ilustrasi Soal Figural No. ${num}</div>
         </div>
       `;
     }
@@ -2394,7 +2374,7 @@
       };
 
       const toast = document.createElement('div');
-      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-lg text-xs sm:text-sm font-semibold flex items-center gap-2 animate-fade-in max-w-xs sm:max-w-sm ${colors[type] || colors.info}`;
+      toast.className = `pointer-events-auto px-4 py-3 border shadow-lg text-xs sm:text-sm font-semibold flex items-center gap-2 animate-fade-in max-w-xs sm:max-w-sm ${colors[type] || colors.info}`;
       toast.textContent = message;
       container.appendChild(toast);
 
@@ -2426,7 +2406,7 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.textContent = act.label;
-        btn.className = act.className || 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+        btn.className = act.className || 'px-4 py-2 text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
         btn.onclick = () => {
           closeModal();
           if (typeof act.onClick === 'function') {
@@ -2495,7 +2475,7 @@
         }
       } catch (err) {
         console.error('Render error:', err);
-        container.innerHTML = `<div class="p-6 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-sm">Terjadi kendala saat menampilkan halaman: ${escapeHtml(err.message)}</div>`;
+        container.innerHTML = `<div class="p-4 bg-rose-50 text-rose-800 text-sm">Terjadi kendala saat menampilkan halaman: ${escapeHtml(err.message)}</div>`;
       }
     }
 
@@ -2515,7 +2495,7 @@
     function renderMiniScoreChart(attempts, maxScore, strokeColor, fillColor, emptyText) {
       if (!attempts || attempts.length === 0) {
         return `
-          <div class="rounded-xl bg-slate-50/90 border border-dashed border-slate-200 px-3 py-3 text-center text-[11px] text-slate-400">
+          <div class="bg-slate-50/90 border border-dashed border-slate-200 px-3 py-3 text-center text-xs text-slate-400">
             ${escapeHtml(emptyText)}
           </div>
         `;
@@ -2545,21 +2525,21 @@
         : '';
 
       return `
-        <div class="rounded-xl bg-slate-50/80 border border-slate-200/80 px-2.5 py-2">
-          <div class="flex items-center justify-between text-[10px] text-slate-500 mb-1">
+        <div class="bg-slate-50/80 px-2.5 py-2">
+          <div class="flex items-center justify-between text-[11px] text-slate-500 mb-1">
             <span class="font-bold">Grafik Perkembangan Skor (${recent.length} Sesi Terakhir)</span>
             <span>Skala 0 – ${maxScore}</span>
           </div>
           <svg viewBox="0 0 ${width} ${height}" class="w-full h-16 overflow-visible">
-            <line x1="${padX}" y1="${padTop}" x2="${width - padX}" y2="${padTop}" stroke="#E2E8F0" stroke-dasharray="3 3" stroke-width="1"/>
-            <line x1="${padX}" y1="${padTop + usableH / 2}" x2="${width - padX}" y2="${padTop + usableH / 2}" stroke="#E2E8F0" stroke-dasharray="3 3" stroke-width="1"/>
-            <line x1="${padX}" y1="${height - padBottom}" x2="${width - padX}" y2="${height - padBottom}" stroke="#CBD5E1" stroke-width="1"/>
+            <line x1="${padX}" y1="${padTop}" x2="${width - padX}" y2="${padTop}" stroke="#E2DED2" stroke-dasharray="3 3" stroke-width="1"/>
+            <line x1="${padX}" y1="${padTop + usableH / 2}" x2="${width - padX}" y2="${padTop + usableH / 2}" stroke="#E2DED2" stroke-dasharray="3 3" stroke-width="1"/>
+            <line x1="${padX}" y1="${height - padBottom}" x2="${width - padX}" y2="${height - padBottom}" stroke="#CDC8B9" stroke-width="1"/>
             ${areaStr ? `<polygon points="${areaStr}" fill="${fillColor}" />` : ''}
             ${recent.length > 1 ? `<polyline fill="none" stroke="${strokeColor}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${polylineStr}" />` : ''}
             ${points.map(p => `
               <g>
-                <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.5" fill="#FFFFFF" stroke="${strokeColor}" stroke-width="2.2" />
-                <text x="${p.x.toFixed(1)}" y="${Math.max(10, p.y - 6).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="800" fill="#0F172A">${p.total}</text>
+                <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.5" fill="#FCFBF8" stroke="${strokeColor}" stroke-width="2.2" />
+                <text x="${p.x.toFixed(1)}" y="${Math.max(10, p.y - 6).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="800" fill="#2E2D25">${p.total}</text>
               </g>
             `).join('')}
           </svg>
@@ -2576,27 +2556,18 @@
       const isSkb = (paused.examType || 'SKD') === 'SKB';
 
       return `
-        <section class="bg-amber-50/95 rounded-2xl border-2 border-amber-400 px-3.5 py-3 sm:px-4 sm:py-3.5 shadow-xs space-y-2.5">
+        <section class="bg-amber-50/95 px-3.5 py-3 sm:px-4 sm:py-3.5 shadow-xs space-y-2.5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div class="min-w-0 space-y-0.5">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <span class="px-2 py-0.5 rounded-md bg-amber-500 text-slate-950 text-[10px] font-extrabold tracking-wide">SESI TERJEDA</span>
-                <span class="px-2 py-0.5 rounded-md ${isSkb ? 'bg-teal-100 text-teal-800' : 'bg-blue-100 text-blue-800'} text-[10px] font-extrabold">${escapeHtml(paused.examType || 'SKD')}</span>
-                <span class="text-[11px] text-amber-900 font-semibold">Disimpan: ${escapeHtml(paused.savedAt || '-')}</span>
-              </div>
-              <h4 class="font-extrabold text-xs sm:text-sm text-slate-900 truncate">${escapeHtml(paused.packageTitle)}</h4>
-              <div class="text-[11px] text-slate-700 flex flex-wrap items-center gap-2">
-                <span>Terjawab: <strong>${answeredCount}/${totalQ} soal</strong></span>
-                <span>•</span>
-                <span>Sisa Waktu: <strong>${formatSecondsClock(paused.secondsRemaining)}</strong></span>
-              </div>
-            </div>
+<h3 class="font-bold text-sm sm:text-base text-slate-900 truncate">${escapeHtml(paused.packageTitle)}</h3>
+<p class="text-xs text-slate-700">Sesi ${escapeHtml(paused.examType || 'SKD')} terjeda, disimpan ${escapeHtml(paused.savedAt || '-')}. Terjawab <strong>${answeredCount}/${totalQ}</strong>, sisa waktu <strong>${formatSecondsClock(paused.secondsRemaining)}</strong>.</p>
+</div>
 
             <div class="flex flex-wrap items-center gap-2 shrink-0">
-              <button type="button" onclick="resumePausedExam()" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-2xs transition">
+              <button type="button" onclick="resumePausedExam()" class="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-2xs transition">
                 Lanjutkan Progress
               </button>
-              <button type="button" onclick="confirmFinishPausedExamFromDashboard()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-2xs transition">
+              <button type="button" onclick="confirmFinishPausedExamFromDashboard()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-2xs transition">
                 Akhiri Sesi &amp; Simpan
               </button>
             </div>
@@ -2629,187 +2600,175 @@
       const glassOn = Boolean(AppState.glassBorders);
 
       return `
-        <div class="space-y-2.5 sm:space-y-3 animate-fade-in">
+        <div class="space-y-3 sm:space-y-4 animate-fade-in">
           <!-- Hero Banner Beranda (Border Putih) -->
-          <div class="rounded-2xl bg-white/95 border-2 border-white text-slate-900 px-4 py-3.5 sm:px-5 sm:py-4 shadow-2xs">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <header class="bg-white/95 text-slate-900 px-4 py-4 sm:px-6 sm:py-5 mb-1 sm:mb-2">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-6">
               <div class="min-w-0">
-                <h2 class="text-base sm:text-xl font-extrabold tracking-tight leading-tight text-slate-900">DASHBOARD</h2>
-                <p class="text-[11px] sm:text-xs text-slate-600 leading-snug mt-0.5">
-                  Berlatih mengerjakan SKD &amp; SKB CPNS dengan sistem simulasi CAT interaktif dan pantau capaian skor Anda.
+                <h2 class="text-xl sm:text-2xl font-bold tracking-tight leading-tight text-slate-900">Beranda</h2>
+                <p class="text-xs sm:text-sm text-slate-600 leading-snug mt-1">
+                  Latihan SKD dan SKB CPNS ala CAT, lengkap dengan catatan skor.
                 </p>
               </div>
 
               <div class="grid grid-cols-2 gap-2 shrink-0 sm:w-auto">
-                <button onclick="navigateTo('packages')" class="bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold text-[11px] sm:text-xs px-3.5 py-2 rounded-xl shadow-2xs transition flex items-center justify-center gap-1.5">
+                <button onclick="navigateTo('packages')" class="bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold text-xs sm:text-sm px-4 py-2.5 shadow-2xs transition flex items-center justify-center gap-1.5">
                   <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                   Mulai Simulasi
                 </button>
-                <button onclick="navigateTo('upload')" class="bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 font-semibold text-[11px] sm:text-xs px-3.5 py-2 rounded-xl transition flex items-center justify-center gap-1.5">
+                <button onclick="navigateTo('upload')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs sm:text-sm px-4 py-2.5 transition flex items-center justify-center gap-1.5">
                   <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
                   Unggah Soal
                 </button>
               </div>
             </div>
-          </div>
+          </header>
 
           <!-- Notifikasi & Kontrol Sesi Ujian Terjeda -->
           ${renderPausedExamBanner()}
 
-          <!-- BAGIAN ATAS: TRAY INFORMASI SKD (RATA-RATA & GRAFIK — TEMA BIRU) -->
-          <section class="bg-white/95 rounded-2xl border border-blue-200 border-l-4 border-l-blue-600 px-3 py-2.5 sm:px-4 sm:py-3 shadow-2xs space-y-2.5">
-            <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-blue-100">
+          <!-- BAGIAN ATAS: TRAY INFORMASI SKD (RATA-RATA & GRAFIK) -->
+          <section class="bg-white/95 px-3 py-2.5 sm:px-4 sm:py-3 shadow-2xs space-y-2.5">
+            <div class="flex items-center justify-between gap-2 pb-1.5">
               <div class="flex items-center gap-2 min-w-0">
-                <span class="px-2 py-0.5 rounded-lg bg-blue-600 text-white text-[10px] sm:text-[11px] font-extrabold tracking-wider shrink-0">
-                  SKD
-                </span>
-                <h3 class="font-extrabold text-xs sm:text-sm text-slate-900 truncate">Informasi SKD</h3>
-                <span class="hidden md:inline text-[11px] text-slate-400 truncate">• Seleksi Kompetensi Dasar (TWK, TIU, TKP)</span>
+                <h3 class="font-bold text-sm sm:text-base text-slate-900 truncate">Informasi SKD</h3>
+                <span class="hidden md:inline text-xs text-slate-400 truncate">Seleksi Kompetensi Dasar (TWK, TIU, TKP)</span>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
-                <button onclick="openPackagesWithTab('SKD')" class="py-1 px-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-[10px] sm:text-[11px] transition">
-                  Paket →
-                </button>
-                <button onclick="openScoresWithTab('SKD')" class="py-1 px-2.5 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 font-bold text-[10px] sm:text-[11px] transition">
-                  Skor →
+                <button onclick="openScoresWithTab('SKD')" class="py-1 px-2.5 bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-[11px] sm:text-xs transition">
+Skor
                 </button>
               </div>
             </div>
 
-            <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5 sm:gap-2 items-stretch">
-              <div class="rounded-xl bg-blue-50/50 border border-blue-100 px-2.5 py-2 flex flex-col justify-center">
-                <span class="text-[10px] sm:text-[11px] text-slate-500 font-semibold leading-none">Paket Soal</span>
-                <div class="mt-1 flex items-baseline gap-1">
-                  <span class="text-sm sm:text-base font-extrabold text-slate-900 leading-none">${skdPackages.length}</span>
-                  <span class="text-[10px] font-bold text-blue-600">Paket (${skdTotalQuestions} soal)</span>
-                </div>
-              </div>
+            <dl class="grid grid-cols-2 sm:grid-cols-5 gap-1.5 sm:gap-2 items-stretch">
+              <div class="bg-blue-50/50 px-2.5 py-2 flex flex-col justify-center">
+<dt class="text-[11px] sm:text-xs text-slate-500 font-semibold leading-none">Paket Soal</dt>
+<dd class="mt-1 flex items-baseline gap-1">
+                  <span class="text-sm sm:text-base font-bold text-slate-900 leading-none">${skdPackages.length}</span>
+                  <span class="text-[11px] font-bold text-blue-600">Paket (${skdTotalQuestions} soal)</span>
+                </dd>
+</div>
 
-              <div class="rounded-xl bg-blue-50/50 border border-blue-100 px-2.5 py-2 flex flex-col justify-center">
-                <span class="text-[10px] sm:text-[11px] text-slate-500 font-semibold leading-none">Tryout Selesai</span>
-                <div class="mt-1 flex items-baseline gap-1">
-                  <span class="text-sm sm:text-base font-extrabold text-slate-900 leading-none">${skdAttempts.length}</span>
-                  <span class="text-[10px] font-bold text-blue-600">Sesi</span>
-                </div>
-              </div>
+              <div class="bg-blue-50/50 px-2.5 py-2 flex flex-col justify-center">
+<dt class="text-[11px] sm:text-xs text-slate-500 font-semibold leading-none">Tryout Selesai</dt>
+<dd class="mt-1 flex items-baseline gap-1">
+                  <span class="text-sm sm:text-base font-bold text-slate-900 leading-none">${skdAttempts.length}</span>
+                  <span class="text-[11px] font-bold text-blue-600">Sesi</span>
+                </dd>
+</div>
 
-              <div class="rounded-xl bg-blue-50/50 border border-blue-100 px-2.5 py-2 flex flex-col justify-center">
-                <span class="text-[10px] sm:text-[11px] text-slate-500 font-semibold leading-none">Rata-rata Nilai</span>
-                <div class="mt-1 flex items-baseline gap-1">
-                  <span class="text-sm sm:text-base font-extrabold text-indigo-600 leading-none">${skdAvgScore}</span>
-                  <span class="text-[10px] font-semibold text-slate-400">/ 550</span>
-                </div>
-              </div>
+              <div class="bg-blue-50/50 px-2.5 py-2 flex flex-col justify-center">
+<dt class="text-[11px] sm:text-xs text-slate-500 font-semibold leading-none">Rata-rata Nilai</dt>
+<dd class="mt-1 flex items-baseline gap-1">
+                  <span class="text-sm sm:text-base font-bold text-indigo-600 leading-none">${skdAvgScore}</span>
+                  <span class="text-[11px] font-semibold text-slate-400">/ 550</span>
+                </dd>
+</div>
 
-              <div class="rounded-xl bg-blue-50/50 border border-blue-100 px-2.5 py-2 flex flex-col justify-center">
-                <span class="text-[10px] sm:text-[11px] text-slate-500 font-semibold leading-none">Nilai Tertinggi</span>
-                <div class="mt-1 flex items-baseline gap-1">
-                  <span class="text-sm sm:text-base font-extrabold text-blue-600 leading-none">${skdBestScore}</span>
-                  <span class="text-[10px] font-semibold text-slate-400">/ 550</span>
-                </div>
-              </div>
+              <div class="bg-blue-50/50 px-2.5 py-2 flex flex-col justify-center">
+<dt class="text-[11px] sm:text-xs text-slate-500 font-semibold leading-none">Nilai Tertinggi</dt>
+<dd class="mt-1 flex items-baseline gap-1">
+                  <span class="text-sm sm:text-base font-bold text-blue-600 leading-none">${skdBestScore}</span>
+                  <span class="text-[11px] font-semibold text-slate-400">/ 550</span>
+                </dd>
+</div>
 
-              <div class="col-span-2 sm:col-span-1 rounded-xl bg-blue-50/50 border border-blue-100 px-2.5 py-2 flex flex-col justify-center">
-                <span class="text-[10px] sm:text-[11px] text-slate-500 font-semibold leading-none">Nilai Terakhir</span>
-                <div class="mt-1 flex items-baseline gap-1">
-                  <span class="text-sm sm:text-base font-extrabold text-blue-600 leading-none">${skdLatestScore}</span>
-                  <span class="text-[10px] font-semibold text-slate-400">/ 550</span>
-                </div>
-              </div>
-            </div>
+              <div class="col-span-2 sm:col-span-1 bg-blue-50/50 px-2.5 py-2 flex flex-col justify-center">
+<dt class="text-[11px] sm:text-xs text-slate-500 font-semibold leading-none">Nilai Terakhir</dt>
+<dd class="mt-1 flex items-baseline gap-1">
+                  <span class="text-sm sm:text-base font-bold text-blue-600 leading-none">${skdLatestScore}</span>
+                  <span class="text-[11px] font-semibold text-slate-400">/ 550</span>
+                </dd>
+</div>
+            </dl>
 
-            ${renderMiniScoreChart(skdAttempts, 550, '#2563EB', 'rgba(37, 99, 235, 0.12)', 'Grafik skor SKD akan tampil setelah menyelesaikan minimal 1 sesi tryout.')}
+            ${renderMiniScoreChart(skdAttempts, 550, '#41648C', 'rgba(65, 100, 140, 0.12)', 'Grafik SKD muncul setelah satu sesi tryout selesai.')}
           </section>
 
-          <!-- BAGIAN BAWAH: TRAY INFORMASI SKB (RATA-RATA & GRAFIK — TEMA HIJAU) -->
-          <section class="bg-white/95 rounded-2xl border border-emerald-200 border-l-4 border-l-emerald-600 px-3 py-2.5 sm:px-4 sm:py-3 shadow-2xs space-y-2.5">
-            <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-emerald-100">
+          <!-- BAGIAN BAWAH: TRAY INFORMASI SKB (RATA-RATA & GRAFIK) -->
+          <section class="bg-white/95 px-3 py-2.5 sm:px-4 sm:py-3 shadow-2xs space-y-2.5">
+            <div class="flex items-center justify-between gap-2 pb-1.5">
               <div class="flex items-center gap-2 min-w-0">
-                <span class="px-2 py-0.5 rounded-lg bg-emerald-600 text-white text-[10px] sm:text-[11px] font-extrabold tracking-wider shrink-0">
-                  SKB
-                </span>
-                <h3 class="font-extrabold text-xs sm:text-sm text-slate-900 truncate">Informasi SKB</h3>
-                <span class="hidden md:inline text-[11px] text-slate-400 truncate">• Seleksi Kompetensi Bidang Jabatan</span>
+                <h3 class="font-bold text-sm sm:text-base text-slate-900 truncate">Informasi SKB</h3>
+                <span class="hidden md:inline text-xs text-slate-400 truncate">Seleksi Kompetensi Bidang Jabatan</span>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
-                <button onclick="openPackagesWithTab('SKB')" class="py-1 px-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px] sm:text-[11px] transition">
-                  Paket →
-                </button>
-                <button onclick="openScoresWithTab('SKB')" class="py-1 px-2.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 font-bold text-[10px] sm:text-[11px] transition">
-                  Skor →
+                <button onclick="openScoresWithTab('SKB')" class="py-1 px-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-[11px] sm:text-xs transition">
+Skor
                 </button>
               </div>
             </div>
 
-            <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5 sm:gap-2 items-stretch">
-              <div class="rounded-xl bg-emerald-50/50 border border-emerald-100 px-2.5 py-2 flex flex-col justify-center">
-                <span class="text-[10px] sm:text-[11px] text-slate-500 font-semibold leading-none">Paket Soal</span>
-                <div class="mt-1 flex items-baseline gap-1">
-                  <span class="text-sm sm:text-base font-extrabold text-slate-900 leading-none">${skbPackages.length}</span>
-                  <span class="text-[10px] font-bold text-emerald-600">Paket (${skbTotalQuestions} soal)</span>
-                </div>
-              </div>
+            <dl class="grid grid-cols-2 sm:grid-cols-5 gap-1.5 sm:gap-2 items-stretch">
+              <div class="bg-emerald-50/50 px-2.5 py-2 flex flex-col justify-center">
+<dt class="text-[11px] sm:text-xs text-slate-500 font-semibold leading-none">Paket Soal</dt>
+<dd class="mt-1 flex items-baseline gap-1">
+                  <span class="text-sm sm:text-base font-bold text-slate-900 leading-none">${skbPackages.length}</span>
+                  <span class="text-[11px] font-bold text-emerald-600">Paket (${skbTotalQuestions} soal)</span>
+                </dd>
+</div>
 
-              <div class="rounded-xl bg-emerald-50/50 border border-emerald-100 px-2.5 py-2 flex flex-col justify-center">
-                <span class="text-[10px] sm:text-[11px] text-slate-500 font-semibold leading-none">Tryout Selesai</span>
-                <div class="mt-1 flex items-baseline gap-1">
-                  <span class="text-sm sm:text-base font-extrabold text-slate-900 leading-none">${skbAttempts.length}</span>
-                  <span class="text-[10px] font-bold text-emerald-600">Sesi</span>
-                </div>
-              </div>
+              <div class="bg-emerald-50/50 px-2.5 py-2 flex flex-col justify-center">
+<dt class="text-[11px] sm:text-xs text-slate-500 font-semibold leading-none">Tryout Selesai</dt>
+<dd class="mt-1 flex items-baseline gap-1">
+                  <span class="text-sm sm:text-base font-bold text-slate-900 leading-none">${skbAttempts.length}</span>
+                  <span class="text-[11px] font-bold text-emerald-600">Sesi</span>
+                </dd>
+</div>
 
-              <div class="rounded-xl bg-emerald-50/50 border border-emerald-100 px-2.5 py-2 flex flex-col justify-center">
-                <span class="text-[10px] sm:text-[11px] text-slate-500 font-semibold leading-none">Rata-rata Nilai</span>
-                <div class="mt-1 flex items-baseline gap-1">
-                  <span class="text-sm sm:text-base font-extrabold text-teal-600 leading-none">${skbAvgScore}</span>
-                  <span class="text-[10px] font-semibold text-slate-400">/ 500</span>
-                </div>
-              </div>
+              <div class="bg-emerald-50/50 px-2.5 py-2 flex flex-col justify-center">
+<dt class="text-[11px] sm:text-xs text-slate-500 font-semibold leading-none">Rata-rata Nilai</dt>
+<dd class="mt-1 flex items-baseline gap-1">
+                  <span class="text-sm sm:text-base font-bold text-teal-600 leading-none">${skbAvgScore}</span>
+                  <span class="text-[11px] font-semibold text-slate-400">/ 500</span>
+                </dd>
+</div>
 
-              <div class="rounded-xl bg-emerald-50/50 border border-emerald-100 px-2.5 py-2 flex flex-col justify-center">
-                <span class="text-[10px] sm:text-[11px] text-slate-500 font-semibold leading-none">Nilai Tertinggi</span>
-                <div class="mt-1 flex items-baseline gap-1">
-                  <span class="text-sm sm:text-base font-extrabold text-emerald-600 leading-none">${skbBestScore}</span>
-                  <span class="text-[10px] font-semibold text-slate-400">/ 500</span>
-                </div>
-              </div>
+              <div class="bg-emerald-50/50 px-2.5 py-2 flex flex-col justify-center">
+<dt class="text-[11px] sm:text-xs text-slate-500 font-semibold leading-none">Nilai Tertinggi</dt>
+<dd class="mt-1 flex items-baseline gap-1">
+                  <span class="text-sm sm:text-base font-bold text-emerald-600 leading-none">${skbBestScore}</span>
+                  <span class="text-[11px] font-semibold text-slate-400">/ 500</span>
+                </dd>
+</div>
 
-              <div class="col-span-2 sm:col-span-1 rounded-xl bg-emerald-50/50 border border-emerald-100 px-2.5 py-2 flex flex-col justify-center">
-                <span class="text-[10px] sm:text-[11px] text-slate-500 font-semibold leading-none">Nilai Terakhir</span>
-                <div class="mt-1 flex items-baseline gap-1">
-                  <span class="text-sm sm:text-base font-extrabold text-emerald-600 leading-none">${skbLatestScore}</span>
-                  <span class="text-[10px] font-semibold text-slate-400">/ 500</span>
-                </div>
-              </div>
-            </div>
+              <div class="col-span-2 sm:col-span-1 bg-emerald-50/50 px-2.5 py-2 flex flex-col justify-center">
+<dt class="text-[11px] sm:text-xs text-slate-500 font-semibold leading-none">Nilai Terakhir</dt>
+<dd class="mt-1 flex items-baseline gap-1">
+                  <span class="text-sm sm:text-base font-bold text-emerald-600 leading-none">${skbLatestScore}</span>
+                  <span class="text-[11px] font-semibold text-slate-400">/ 500</span>
+                </dd>
+</div>
+            </dl>
 
-            ${renderMiniScoreChart(skbAttempts, 500, '#059669', 'rgba(5, 150, 105, 0.12)', 'Grafik skor SKB akan tampil setelah menyelesaikan minimal 1 sesi tryout.')}
+            ${renderMiniScoreChart(skbAttempts, 500, '#3D6E4E', 'rgba(61, 110, 78, 0.12)', 'Grafik SKB muncul setelah satu sesi tryout selesai.')}
           </section>
 
           <!-- PALING BAWAH: FITUR GANTI TEMA WALLPAPER & TOMBOL ON/OFF EFEK BORDER BURAM -->
-          <section class="bg-white/95 rounded-2xl border border-slate-200 px-3.5 py-3 sm:px-4 sm:py-3.5 shadow-2xs space-y-3">
+          <section class="bg-white/95 px-3.5 py-3 sm:px-4 sm:py-3.5 shadow-2xs space-y-3">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div class="flex items-center gap-3 min-w-0">
-                <div class="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-100 text-indigo-600 flex items-center justify-center shrink-0 overflow-hidden">
+                <div class="w-10 h-10 bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0 overflow-hidden">
                   ${AppState.themeBgImage
                     ? `<img src="${AppState.themeBgImage}" alt="Tema" class="w-full h-full object-cover" />`
                     : `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>`
                   }
                 </div>
                 <div class="min-w-0">
-                  <h4 class="font-extrabold text-xs sm:text-sm text-slate-900">Ganti Tema Wallpaper Aplikasi</h4>
-                  <p class="text-[11px] text-slate-500">Pilih gambar latar aplikasi &amp; layar ujian (tampilan jernih agar foto terlihat jelas).</p>
+                  <h3 class="font-bold text-sm sm:text-base text-slate-900">Wallpaper Aplikasi</h3>
+                  <p class="text-xs text-slate-500">Pasang foto sebagai latar aplikasi dan layar ujian.</p>
                 </div>
               </div>
 
               <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
                 <input id="theme-bg-input" type="file" accept="image/*" class="hidden" onchange="handleThemeBgChange(event)" />
-                <button type="button" onclick="document.getElementById('theme-bg-input').click()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition flex items-center gap-1.5">
+                <button type="button" onclick="document.getElementById('theme-bg-input').click()" class="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition flex items-center gap-1.5">
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
                   Pilih Gambar
                 </button>
                 ${AppState.themeBgImage ? `
-                  <button type="button" onclick="resetThemeBackground()" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs transition">
+                  <button type="button" onclick="resetThemeBackground()" class="px-3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs transition">
                     Reset Default
                   </button>
                 ` : ''}
@@ -2817,19 +2776,19 @@
             </div>
 
             <!-- Kontrol ON/OFF Border Buram Transparan -->
-            <div class="pt-2.5 border-t border-slate-200/80 flex items-center justify-between gap-3">
+            <div class="pt-2.5 flex items-center justify-between gap-3">
               <div class="min-w-0">
-                <h5 class="font-bold text-xs sm:text-sm text-slate-900">Efek Border Buram Transparan</h5>
-                <p class="text-[11px] text-slate-500">Membuat seluruh border kotak menjadi semi-transparan buram agar background wallpaper sedikit terlihat.</p>
+                <h4 class="font-bold text-sm text-slate-900">Border Transparan</h4>
+                <p class="text-xs text-slate-500">Kotak dibuat agak transparan supaya wallpaper tetap kelihatan.</p>
               </div>
               <button
                 type="button"
                 role="switch"
                 aria-checked="${glassOn ? 'true' : 'false'}"
                 onclick="toggleGlassBorders()"
-                class="shrink-0 inline-flex items-center gap-2 px-3 py-1.5 rounded-full border transition font-extrabold text-xs ${glassOn ? 'bg-blue-600 border-blue-600 text-white shadow-2xs' : 'bg-slate-200 border-slate-300 text-slate-700'}"
+                class="shrink-0 inline-flex items-center gap-2 px-3 py-1.5 border transition font-bold text-xs ${glassOn ? 'bg-blue-600 border-blue-600 text-white shadow-2xs' : 'bg-slate-200 border-slate-300 text-slate-700'}"
               >
-                <span class="w-3.5 h-3.5 rounded-full transition-transform ${glassOn ? 'bg-white' : 'bg-slate-500'}"></span>
+                <span class="w-3.5 h-3.5 transition-transform ${glassOn ? 'bg-white' : 'bg-slate-500'}"></span>
                 <span>${glassOn ? 'ON' : 'OFF'}</span>
               </button>
             </div>
@@ -2852,7 +2811,7 @@
         if (typeof dataUrl === 'string') {
           AppState.themeBgImage = dataUrl;
           await saveThemeBackgroundToStorage();
-          showToast('Tema wallpaper berhasil diterapkan dengan tampilan jernih.', 'success');
+          showToast('Wallpaper terpasang.', 'success');
           renderCurrentView();
         }
       };
@@ -2865,7 +2824,7 @@
     async function resetThemeBackground() {
       AppState.themeBgImage = null;
       await saveThemeBackgroundToStorage();
-      showToast('Tema wallpaper dikembalikan ke tampilan standar.', 'info');
+      showToast('Wallpaper dikembalikan ke bawaan.', 'info');
       renderCurrentView();
     }
 
@@ -2889,23 +2848,23 @@
       const mediaCount = (pkg.questions || []).filter(q => q.hasMedia).length;
 
       return `
-        <div class="bg-white/95 rounded-2xl border border-slate-200 p-3.5 sm:px-4 sm:py-3 shadow-2xs hover:border-blue-300 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="bg-white/95 p-3.5 sm:px-4 sm:py-3 shadow-2xs transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="min-w-0 flex items-start sm:items-center gap-3">
-            <span class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold shrink-0 ${examType === 'SKB' ? 'bg-teal-100 text-teal-800' : 'bg-blue-100 text-blue-800'}">
+            <span class="px-2.5 py-1 text-xs font-bold shrink-0 ${examType === 'SKB' ? 'bg-teal-100 text-teal-800' : 'bg-blue-100 text-blue-800'}">
               ${examType}
             </span>
             <div class="min-w-0">
               <div class="flex flex-wrap items-center gap-1.5">
                 <h4 class="font-bold text-xs sm:text-sm text-slate-900 truncate">${escapeHtml(pkg.title)}</h4>
-                ${pkg.isDefault ? '<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-semibold">Bawaan</span>' : ''}
-                ${isHtml ? '<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-semibold">HTML</span>' : ''}
-                ${mediaCount > 0 ? `<span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-[10px] font-semibold">${mediaCount} Gambar/Tabel</span>` : ''}
+                ${pkg.isDefault ? '<span class="px-2 py-0.5 bg-slate-100 text-slate-600 text-[11px] font-semibold">Bawaan</span>' : ''}
+                ${isHtml ? '<span class="px-2 py-0.5 bg-amber-100 text-amber-800 text-[11px] font-semibold">HTML</span>' : ''}
+                ${mediaCount > 0 ? `<span class="px-2 py-0.5 bg-indigo-50 text-indigo-700 text-[11px] font-semibold">${mediaCount} Gambar/Tabel</span>` : ''}
               </div>
-              <div class="text-[11px] text-slate-500 mt-0.5 flex flex-wrap items-center gap-2">
+              <div class="text-xs text-slate-500 mt-0.5 flex flex-wrap items-center gap-2">
                 <span>${isHtml ? 'File HTML Interaktif' : `${qCount} Soal`}</span>
-                <span>•</span>
+                <span>/</span>
                 <span>${formatDurationHours(pkg.durationMinutes || 100)}</span>
-                <span>•</span>
+                <span>/</span>
                 <span>${escapeHtml(pkg.uploadedAt || 'Tersimpan')}</span>
               </div>
             </div>
@@ -2913,19 +2872,19 @@
 
           <div class="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
             ${isHtml ? `
-              <button onclick="openHtmlExamViewer('${pkg.id}')" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs transition">
+              <button onclick="openHtmlExamViewer('${pkg.id}')" class="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs transition">
                 Buka Ujian
               </button>
             ` : `
-              <button onclick="openStartExamModal('${pkg.id}')" class="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition">
+              <button onclick="openStartExamModal('${pkg.id}')" class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition">
                 Kerjakan
               </button>
-              <button onclick="openPackageDetailModal('${pkg.id}')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition" title="Lihat Detail dan Pembahasan Soal">
+              <button onclick="openPackageDetailModal('${pkg.id}')" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition" title="Lihat Detail dan Pembahasan Soal">
                 Detail &amp; Pembahasan
               </button>
             `}
             ${!pkg.isDefault ? `
-              <button onclick="confirmDeletePackage('${pkg.id}')" class="p-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 transition" title="Hapus Paket">
+              <button onclick="confirmDeletePackage('${pkg.id}')" class="p-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 transition" title="Hapus Paket">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
               </button>
             ` : ''}
@@ -2962,11 +2921,11 @@
 
       if (sortedPackages.length === 0) {
         return `
-          <div class="bg-white/95 rounded-2xl border border-dashed border-slate-300 p-8 text-center space-y-2">
+          <div class="bg-white/95 border border-dashed border-slate-300 p-5 text-center space-y-2">
             <p class="text-xs sm:text-sm font-semibold text-slate-600">
               ${query ? `Tidak ditemukan paket soal ${activeTab} dengan kata kunci "${escapeHtml(AppState.packageSearchQuery)}".` : `Belum ada paket soal ${activeTab} tersimpan.`}
             </p>
-            <button onclick="AppState.uploadExamType='${activeTab}'; navigateTo('upload')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl ${activeTab === 'SKB' ? 'bg-teal-600 hover:bg-teal-700' : 'bg-blue-600 hover:bg-blue-700'} text-white font-bold text-xs transition">
+            <button onclick="AppState.uploadExamType='${activeTab}'; navigateTo('upload')" class="inline-flex items-center gap-1.5 px-4 py-2 ${activeTab === 'SKB' ? 'bg-teal-600 hover:bg-teal-700' : 'bg-blue-600 hover:bg-blue-700'} text-white font-bold text-xs transition">
               + Unggah Paket Soal ${activeTab}
             </button>
           </div>
@@ -3004,14 +2963,14 @@
       };
 
       return `
-        <div class="space-y-5 animate-fade-in">
+        <div class="space-y-4 animate-fade-in">
           <!-- Header Bank Soal dengan Border Putih -->
-          <div class="bg-white/95 border-2 border-white rounded-2xl p-4 sm:p-5 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="bg-white/95 p-4 sm:p-5 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Bank Soal</h2>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Bank Soal</h2>
               <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Pilih paket soal untuk memulai simulasi CAT atau pelajari detail dan pembahasan soal</p>
             </div>
-            <button onclick="AppState.uploadExamType='${activeTab}'; navigateTo('upload')" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition self-start sm:self-auto shrink-0">
+            <button onclick="AppState.uploadExamType='${activeTab}'; navigateTo('upload')" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition self-start sm:self-auto shrink-0">
               + Unggah Soal Baru
             </button>
           </div>
@@ -3027,7 +2986,7 @@
               value="${escapeHtml(AppState.packageSearchQuery || '')}"
               oninput="handlePackageSearch(this.value)"
               placeholder="Cari judul paket soal ${activeTab}..."
-              class="w-full pl-10 pr-10 py-2.5 rounded-2xl bg-white/95 border border-slate-200 text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-blue-500 shadow-2xs"
+              class="w-full pl-10 pr-10 py-2.5 bg-white/95 border border-slate-200 text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-blue-500 shadow-2xs"
             />
             ${AppState.packageSearchQuery ? `
               <button type="button" onclick="AppState.packageSearchQuery=''; renderCurrentView()" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 hover:text-slate-700 px-1.5">
@@ -3037,25 +2996,25 @@
           </div>
 
           <!-- Tab Geser SKD & SKB -->
-          <div class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-slate-200/70">
-            <button type="button" onclick="setPackagesTab('SKD')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-2 ${activeTab === 'SKD' ? 'bg-white text-blue-700 shadow-xs' : 'text-slate-600 hover:text-slate-900'}">
+          <div class="grid grid-cols-2 gap-2 p-1.5 bg-slate-200/70">
+            <button type="button" onclick="setPackagesTab('SKD')" class="py-2.5 px-3 text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 ${activeTab === 'SKD' ? 'bg-white text-blue-700 shadow-xs' : 'text-slate-600 hover:text-slate-900'}">
               <span>Paket SKD</span>
-              <span class="px-2 py-0.5 rounded-full text-[11px] ${activeTab === 'SKD' ? 'bg-blue-100 text-blue-800' : 'bg-slate-300/70 text-slate-700'}">${skdCount}</span>
+              <span class="px-2 py-0.5 text-xs ${activeTab === 'SKD' ? 'bg-blue-100 text-blue-800' : 'bg-slate-300/70 text-slate-700'}">${skdCount}</span>
             </button>
-            <button type="button" onclick="setPackagesTab('SKB')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-2 ${activeTab === 'SKB' ? 'bg-white text-teal-700 shadow-xs' : 'text-slate-600 hover:text-slate-900'}">
+            <button type="button" onclick="setPackagesTab('SKB')" class="py-2.5 px-3 text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 ${activeTab === 'SKB' ? 'bg-white text-teal-700 shadow-xs' : 'text-slate-600 hover:text-slate-900'}">
               <span>Paket SKB</span>
-              <span class="px-2 py-0.5 rounded-full text-[11px] ${activeTab === 'SKB' ? 'bg-teal-100 text-teal-800' : 'bg-slate-300/70 text-slate-700'}">${skbCount}</span>
+              <span class="px-2 py-0.5 text-xs ${activeTab === 'SKB' ? 'bg-teal-100 text-teal-800' : 'bg-slate-300/70 text-slate-700'}">${skbCount}</span>
             </button>
           </div>
 
           <!-- Kontrol Urutkan Rapih (Nama & Waktu Unggah Asc/Desc) -->
-          <div class="flex flex-wrap items-center justify-between gap-2 bg-white/95 border border-slate-200 rounded-2xl px-3.5 py-2.5 shadow-2xs">
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-white/95 px-3.5 py-2.5 shadow-2xs">
             <span class="text-xs font-bold text-slate-600">Urutkan berdasarkan (klik ulang untuk Asc/Desc):</span>
             <div class="flex flex-wrap items-center gap-1.5">
-              <button type="button" onclick="setPackagesSort('name')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${sortBtnClass('name')}">
+              <button type="button" onclick="setPackagesSort('name')" class="px-3 py-1.5 text-xs font-bold transition ${sortBtnClass('name')}">
                 Nama${sortArrow('name')}
               </button>
-              <button type="button" onclick="setPackagesSort('time')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${sortBtnClass('time')}">
+              <button type="button" onclick="setPackagesSort('time')" class="px-3 py-1.5 text-xs font-bold transition ${sortBtnClass('time')}">
                 Waktu Unggah${sortArrow('time')}
               </button>
             </div>
@@ -3147,23 +3106,23 @@
       return `
         <div class="space-y-3">
           <div class="flex flex-wrap gap-1.5 text-xs">
-            <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-800 font-bold">${examType}</span>
-            <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-semibold">${allQs.length} Soal</span>
-            <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-semibold">${formatDurationHours(pkg.durationMinutes || 100)}</span>
+            <span class="px-2.5 py-1 bg-blue-50 text-blue-800 font-bold">${examType}</span>
+            <span class="px-2.5 py-1 bg-slate-100 text-slate-700 font-semibold">${allQs.length} Soal</span>
+            <span class="px-2.5 py-1 bg-slate-100 text-slate-700 font-semibold">${formatDurationHours(pkg.durationMinutes || 100)}</span>
           </div>
 
           ${isSkd ? `
             <div class="flex flex-wrap gap-1.5 pt-1">
-              <button type="button" onclick="selectDetailCategory('ALL')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold transition ${DetailModalState.category === 'ALL' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+              <button type="button" onclick="selectDetailCategory('ALL')" class="px-2.5 py-1.5 text-xs font-bold transition ${DetailModalState.category === 'ALL' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
                 Semua (${allQs.length})
               </button>
-              <button type="button" onclick="selectDetailCategory('TWK')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold transition ${DetailModalState.category === 'TWK' ? 'bg-blue-600 text-white' : 'bg-blue-50 text-blue-800 hover:bg-blue-100'}">
+              <button type="button" onclick="selectDetailCategory('TWK')" class="px-2.5 py-1.5 text-xs font-bold transition ${DetailModalState.category === 'TWK' ? 'bg-blue-600 text-white' : 'bg-blue-50 text-blue-800 hover:bg-blue-100'}">
                 TWK (${twkCount})
               </button>
-              <button type="button" onclick="selectDetailCategory('TIU')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold transition ${DetailModalState.category === 'TIU' ? 'bg-indigo-600 text-white' : 'bg-indigo-50 text-indigo-800 hover:bg-indigo-100'}">
+              <button type="button" onclick="selectDetailCategory('TIU')" class="px-2.5 py-1.5 text-xs font-bold transition ${DetailModalState.category === 'TIU' ? 'bg-indigo-600 text-white' : 'bg-indigo-50 text-indigo-800 hover:bg-indigo-100'}">
                 TIU (${tiuCount})
               </button>
-              <button type="button" onclick="selectDetailCategory('TKP')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold transition ${DetailModalState.category === 'TKP' ? 'bg-purple-600 text-white' : 'bg-purple-50 text-purple-800 hover:bg-purple-100'}">
+              <button type="button" onclick="selectDetailCategory('TKP')" class="px-2.5 py-1.5 text-xs font-bold transition ${DetailModalState.category === 'TKP' ? 'bg-purple-600 text-white' : 'bg-purple-50 text-purple-800 hover:bg-purple-100'}">
                 TKP (${tkpCount})
               </button>
             </div>
@@ -3171,28 +3130,27 @@
 
           <!-- Pilihan Nomor Soal -->
           <div class="space-y-1.5">
-            <div class="text-[11px] font-bold text-slate-500">Pilih Nomor Soal untuk Pembahasan:</div>
-            <div class="max-h-28 overflow-y-auto p-2 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-6 sm:grid-cols-9 gap-1.5">
+            <div class="text-xs font-bold text-slate-500">Pilih Nomor Soal untuk Pembahasan:</div>
+            <div class="max-h-28 overflow-y-auto p-2 bg-slate-50 grid grid-cols-6 sm:grid-cols-9 gap-1.5">
               ${filteredQs.map((q, idx) => {
                 const isSelected = idx === DetailModalState.selectedIndex;
                 return `
-                  <button type="button" onclick="selectDetailQuestionIndex(${idx})" class="h-7 rounded-lg text-[11px] font-bold transition ${isSelected ? 'bg-blue-600 text-white shadow-2xs' : 'bg-white border border-slate-200 text-slate-700 hover:border-blue-400'}">
+                  <button type="button" onclick="selectDetailQuestionIndex(${idx})" class="h-7 text-xs font-bold transition ${isSelected ? 'bg-blue-600 text-white shadow-2xs' : 'bg-white border border-slate-200 text-slate-700 hover:border-blue-400'}">
                     ${q.num}
                   </button>
                 `;
               }).join('')}
-            </div>
-          </div>
+            </div></nav>
 
           <!-- Detail Soal & Pembahasan Nomor Terpilih -->
           ${activeQ ? `
-            <div class="max-h-72 overflow-y-auto p-3.5 rounded-2xl bg-white border border-slate-200 space-y-2.5 text-xs">
-              <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
+            <div class="max-h-72 overflow-y-auto p-3.5 bg-white space-y-2.5 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-2">
                 <div class="flex items-center gap-1.5">
-                  <span class="px-2 py-0.5 rounded-md bg-slate-900 text-white font-bold">No. ${activeQ.num}</span>
-                  <span class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-800 font-semibold">${escapeHtml(activeQ.category || examType)}${activeQ.subtopic ? ' - ' + escapeHtml(activeQ.subtopic) : ''}</span>
+                  <span class="px-2 py-0.5 bg-slate-900 text-white font-bold">No. ${activeQ.num}</span>
+                  <span class="px-2 py-0.5 bg-blue-50 text-blue-800 font-semibold">${escapeHtml(activeQ.category || examType)}${activeQ.subtopic ? ' - ' + escapeHtml(activeQ.subtopic) : ''}</span>
                 </div>
-                <span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-extrabold">
+                <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 font-bold">
                   ${activeQ.scores ? 'Skor TKP (1–5)' : `Kunci: ${escapeHtml(activeQ.answer || '-')}`}
                 </span>
               </div>
@@ -3209,9 +3167,9 @@
                   const pts = isTkp ? (activeQ.scores[key] || 0) : 0;
                   const isBest = isTkp ? pts === 5 : ((activeQ.answer || '').toUpperCase() === key);
                   return `
-                    <div class="p-2 rounded-xl border ${isBest ? 'bg-emerald-50 border-emerald-400 text-emerald-950 font-semibold' : 'bg-slate-50 border-slate-200 text-slate-700'} flex items-start justify-between gap-2">
+                    <div class="p-2 border ${isBest ? 'bg-emerald-50 border-emerald-400 text-emerald-950 font-semibold' : 'bg-slate-50 border-slate-200 text-slate-700'} flex items-start justify-between gap-2">
                       <span class="flex items-start gap-1.5 min-w-0"><strong>${key}.</strong> ${renderRichOptionText(activeQ, key, val)}</span>
-                      <span class="shrink-0 text-[10px] font-bold">
+                      <span class="shrink-0 text-[11px] font-bold">
                         ${isTkp ? `[${pts} Poin]` : ''}
                         ${isBest ? ' ✓' : ''}
                       </span>
@@ -3220,16 +3178,16 @@
                 }).join('')}
               </div>
 
-              <div class="p-3 rounded-xl bg-blue-50/80 border border-blue-200 text-slate-700 leading-relaxed">
+              <div class="p-3 bg-blue-50/80 text-slate-700 leading-relaxed">
                 <strong class="text-blue-900">Pembahasan:</strong> ${renderRichExplanationText(activeQ)}
               </div>
 
               <div class="flex items-center justify-between pt-1">
-                <button type="button" onclick="selectDetailQuestionIndex(${DetailModalState.selectedIndex - 1})" ${DetailModalState.selectedIndex <= 0 ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-semibold disabled:opacity-40 hover:bg-slate-200">
+                <button type="button" onclick="selectDetailQuestionIndex(${DetailModalState.selectedIndex - 1})" ${DetailModalState.selectedIndex <= 0 ? 'disabled' : ''} class="px-2.5 py-1 bg-slate-100 text-slate-700 font-semibold disabled:opacity-40 hover:bg-slate-200">
                   ← Sebelumnya
                 </button>
-                <span class="text-[11px] text-slate-400">${DetailModalState.selectedIndex + 1} / ${filteredQs.length}</span>
-                <button type="button" onclick="selectDetailQuestionIndex(${DetailModalState.selectedIndex + 1})" ${DetailModalState.selectedIndex >= filteredQs.length - 1 ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-semibold disabled:opacity-40 hover:bg-slate-200">
+                <span class="text-xs text-slate-400">${DetailModalState.selectedIndex + 1} / ${filteredQs.length}</span>
+                <button type="button" onclick="selectDetailQuestionIndex(${DetailModalState.selectedIndex + 1})" ${DetailModalState.selectedIndex >= filteredQs.length - 1 ? 'disabled' : ''} class="px-2.5 py-1 bg-slate-100 text-slate-700 font-semibold disabled:opacity-40 hover:bg-slate-200">
                   Berikutnya →
                 </button>
               </div>
@@ -3273,13 +3231,13 @@
       DetailModalState.selectedIndex = 0;
 
       openModal(
-        `Detail & Pembahasan — ${pkg.title}`,
+        `Detail & Pembahasan: ${pkg.title}`,
         `<div id="pkg-detail-dynamic-container">${renderPackageDetailDynamic()}</div>`,
         [
           { label: 'Tutup' },
           {
             label: 'Mulai Kerjakan',
-            className: 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white hover:bg-blue-700 transition',
+            className: 'px-4 py-2 text-xs sm:text-sm font-bold bg-blue-600 text-white hover:bg-blue-700 transition',
             onClick: () => openStartExamModal(pkg.id)
           }
         ]
@@ -3297,7 +3255,7 @@
           { label: 'Batal' },
           {
             label: 'Ya, Hapus',
-            className: 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-rose-600 text-white hover:bg-rose-700 transition',
+            className: 'px-4 py-2 text-xs sm:text-sm font-bold bg-rose-600 text-white hover:bg-rose-700 transition',
             onClick: async () => {
               AppState.packages = AppState.packages.filter(p => p.id !== pkgId);
               await savePackagesToStorage();
@@ -3369,44 +3327,44 @@
       const sampleTkpQuestion = pendingQuestions.find(q => q.scores && Object.keys(q.scores).length >= 2) || null;
 
       return `
-        <div class="space-y-6 animate-fade-in">
+        <div class="space-y-4 animate-fade-in">
           <!-- Header Unggah Paket Soal dengan Border Putih -->
-          <div class="bg-white/95 border-2 border-white rounded-2xl p-4 sm:p-5 shadow-2xs">
-            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Unggah Paket Soal Baru</h2>
+          <div class="bg-white/95 p-4 sm:p-5 shadow-2xs">
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Unggah Paket Soal Baru</h2>
             <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Pilih kategori ujian SKD atau SKB, lalu unggah file dokumen (.DOCX, .HTML, atau .TXT)</p>
           </div>
 
           <!-- Pilihan Unggah SKD vs SKB -->
           <div class="grid grid-cols-2 gap-3">
-            <button type="button" onclick="setUploadExamType('SKD')" class="p-4 rounded-2xl border-2 text-left transition flex items-center gap-3 ${!isSkb ? 'border-blue-600 bg-blue-50/80' : 'border-slate-200 bg-white/95 hover:border-blue-300'}">
-              <div class="w-10 h-10 rounded-xl font-extrabold text-xs flex items-center justify-center shrink-0 ${!isSkb ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700'}">SKD</div>
+            <button type="button" onclick="setUploadExamType('SKD')" class="p-4 border-2 text-left transition flex items-center gap-3 ${!isSkb ? 'border-blue-600 bg-blue-50/80' : 'border-slate-200 bg-white/95 hover:border-blue-300'}">
+              <div class="w-10 h-10 font-bold text-xs flex items-center justify-center shrink-0 ${!isSkb ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700'}">SKD</div>
               <div class="min-w-0">
                 <div class="font-bold text-xs sm:text-sm text-slate-900">Unggah Soal SKD</div>
-                <div class="text-[11px] text-slate-500 truncate">TWK, TIU, TKP (1 jam 40 menit)</div>
+                <div class="text-xs text-slate-500 truncate">TWK, TIU, TKP (1 jam 40 menit)</div>
               </div>
             </button>
 
-            <button type="button" onclick="setUploadExamType('SKB')" class="p-4 rounded-2xl border-2 text-left transition flex items-center gap-3 ${isSkb ? 'border-teal-600 bg-teal-50/80' : 'border-slate-200 bg-white/95 hover:border-teal-300'}">
-              <div class="w-10 h-10 rounded-xl font-extrabold text-xs flex items-center justify-center shrink-0 ${isSkb ? 'bg-teal-600 text-white' : 'bg-slate-100 text-slate-700'}">SKB</div>
+            <button type="button" onclick="setUploadExamType('SKB')" class="p-4 border-2 text-left transition flex items-center gap-3 ${isSkb ? 'border-teal-600 bg-teal-50/80' : 'border-slate-200 bg-white/95 hover:border-teal-300'}">
+              <div class="w-10 h-10 font-bold text-xs flex items-center justify-center shrink-0 ${isSkb ? 'bg-teal-600 text-white' : 'bg-slate-100 text-slate-700'}">SKB</div>
               <div class="min-w-0">
                 <div class="font-bold text-xs sm:text-sm text-slate-900">Unggah Soal SKB</div>
-                <div class="text-[11px] text-slate-500 truncate">Kompetensi Bidang (1 jam 30 menit)</div>
+                <div class="text-xs text-slate-500 truncate">Kompetensi Bidang (1 jam 30 menit)</div>
               </div>
             </button>
           </div>
 
           <div id="upload-swipe-area" class="touch-pan-y">
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <!-- Area Dropzone Upload -->
-              <div class="bg-white/95 rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
+              <div class="bg-white/95 p-4 shadow-xs space-y-4">
                 <div class="flex items-center justify-between">
-                  <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${isSkb ? 'bg-teal-100 text-teal-800' : 'bg-blue-100 text-blue-800'}">
+                  <span class="px-2.5 py-1 text-xs font-bold ${isSkb ? 'bg-teal-100 text-teal-800' : 'bg-blue-100 text-blue-800'}">
                     Mode Unggah: Paket ${uploadType}
                   </span>
                 </div>
 
-                <div id="upload-dropzone" onclick="document.getElementById('docx-file-input').click()" class="border-2 border-dashed ${isSkb ? 'border-teal-300 bg-teal-50/30 hover:bg-teal-50' : 'border-blue-300 bg-blue-50/30 hover:bg-blue-50'} rounded-2xl p-8 text-center cursor-pointer transition">
-                  <div class="w-14 h-14 mx-auto rounded-2xl ${isSkb ? 'bg-teal-100 text-teal-600' : 'bg-blue-100 text-blue-600'} flex items-center justify-center mb-3">
+                <div id="upload-dropzone" onclick="document.getElementById('docx-file-input').click()" class="border-2 border-dashed ${isSkb ? 'border-teal-300 bg-teal-50/30 hover:bg-teal-50' : 'border-blue-300 bg-blue-50/30 hover:bg-blue-50'} p-5 text-center cursor-pointer transition">
+                  <div class="w-14 h-14 mx-auto ${isSkb ? 'bg-teal-100 text-teal-600' : 'bg-blue-100 text-blue-600'} flex items-center justify-center mb-3">
                     <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
                   </div>
                   <h3 class="font-bold text-slate-900 text-base">Pilih atau Tarik File Soal ${uploadType} ke Sini</h3>
@@ -3415,10 +3373,10 @@
                 </div>
 
                 ${pending ? `
-                  <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-3 animate-fade-in">
+                  <div class="p-4 bg-emerald-50 space-y-3 animate-fade-in">
                     <div class="flex items-start justify-between gap-2">
                       <div>
-                        <span class="text-[11px] font-bold uppercase text-emerald-700">File Siap Disimpan (${pending.examType || uploadType})</span>
+                        <span class="text-xs font-bold text-emerald-700">File Siap Disimpan (${pending.examType || uploadType})</span>
                         <h4 class="font-bold text-slate-900 text-sm">${escapeHtml(pending.fileName)}</h4>
                         <p class="text-xs text-slate-600 mt-0.5">${pending.rawHtml ? 'Mode Tampilan HTML Interaktif Penuh' : `${pendingQuestions.length} butir soal berhasil diproses (termasuk gambar/tabel jika ada)`}</p>
                       </div>
@@ -3426,34 +3384,34 @@
                     </div>
 
                     ${!pending.rawHtml ? `
-                      <div class="flex flex-wrap gap-1.5 text-[11px]">
+                      <div class="flex flex-wrap gap-1.5 text-xs">
                         ${(pending.examType || uploadType) === 'SKD' ? `
-                          <span class="px-2 py-0.5 rounded-md bg-blue-100 text-blue-800 font-bold">TWK: ${pendingTwkCount}</span>
-                          <span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800 font-bold">TIU: ${pendingTiuCount}</span>
-                          <span class="px-2 py-0.5 rounded-md bg-purple-100 text-purple-800 font-bold">TKP: ${pendingTkpCount} (${pendingTkpWeightedCount} soal bobot 1–5)</span>
+                          <span class="px-2 py-0.5 bg-blue-100 text-blue-800 font-bold">TWK: ${pendingTwkCount}</span>
+                          <span class="px-2 py-0.5 bg-indigo-100 text-indigo-800 font-bold">TIU: ${pendingTiuCount}</span>
+                          <span class="px-2 py-0.5 bg-purple-100 text-purple-800 font-bold">TKP: ${pendingTkpCount} (${pendingTkpWeightedCount} soal bobot 1–5)</span>
                         ` : `
-                          <span class="px-2 py-0.5 rounded-md bg-teal-100 text-teal-800 font-bold">SKB: ${pendingQuestions.length} Soal</span>
+                          <span class="px-2 py-0.5 bg-teal-100 text-teal-800 font-bold">SKB: ${pendingQuestions.length} Soal</span>
                         `}
-                        ${pendingMediaCount > 0 ? `<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 font-bold">${pendingMediaCount} Soal dengan Gambar/Tabel</span>` : ''}
+                        ${pendingMediaCount > 0 ? `<span class="px-2 py-0.5 bg-amber-100 text-amber-800 font-bold">${pendingMediaCount} Soal dengan Gambar/Tabel</span>` : ''}
                       </div>
 
                       ${detectedSubtopics.length > 0 ? `
-                        <div class="p-2.5 rounded-xl bg-white border border-emerald-200 text-[11px] text-slate-700">
+                        <div class="p-2.5 bg-white text-xs text-slate-700">
                           <strong class="text-emerald-800">Subtes Terdeteksi (${detectedSubtopics.length}):</strong>
                           <span class="text-slate-600">${escapeHtml(detectedSubtopics.join(', '))}</span>
                         </div>
                       ` : ''}
 
                       ${sampleTkpQuestion ? `
-                        <div class="p-2.5 rounded-xl bg-purple-50/70 border border-purple-200 text-[11px] text-purple-900">
+                        <div class="p-2.5 bg-purple-50/70 text-xs text-purple-900">
                           <strong>Contoh Deteksi Bobot TKP (No. ${sampleTkpQuestion.num}):</strong>
-                          ${Object.entries(sampleTkpQuestion.scores).map(([k, v]) => `${k}=${v}`).join(' • ')}
+                          ${Object.entries(sampleTkpQuestion.scores).map(([k, v]) => `${k}=${v}`).join(', ')}
                         </div>
                       ` : ''}
 
                       ${sampleMediaQuestion ? `
-                        <div class="p-2.5 rounded-xl bg-white border border-slate-200 text-xs">
-                          <div class="text-[11px] font-bold text-slate-500 mb-1">Pratinjau Gambar/Tabel Terdeteksi (Soal No. ${sampleMediaQuestion.num}):</div>
+                        <div class="p-2.5 bg-white text-xs">
+                          <div class="text-xs font-bold text-slate-500 mb-1">Pratinjau Gambar/Tabel Terdeteksi (Soal No. ${sampleMediaQuestion.num}):</div>
                           <div class="max-h-36 overflow-y-auto">${renderRichQuestionText(sampleMediaQuestion)}</div>
                         </div>
                       ` : ''}
@@ -3461,10 +3419,10 @@
 
                     <div>
                       <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Paket Soal</label>
-                      <input id="pending-pkg-title" type="text" value="${escapeHtml(pending.title)}" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:border-blue-500" />
+                      <input id="pending-pkg-title" type="text" value="${escapeHtml(pending.title)}" class="w-full px-3.5 py-2 border border-slate-300 text-sm font-medium focus:outline-none focus:border-blue-500" />
                     </div>
 
-                    <button onclick="confirmSaveUploadedPackage()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition shadow">
+                    <button onclick="confirmSaveUploadedPackage()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition shadow">
                       Simpan ke Bank Soal ${pending.examType || uploadType}
                     </button>
                   </div>
@@ -3472,24 +3430,24 @@
               </div>
 
               <!-- Panduan & Template Word (Tombol Download di Bawah Tulisan agar Rapih) -->
-              <div class="bg-white/95 rounded-2xl border border-slate-200 p-6 shadow-xs space-y-3.5">
+              <div class="bg-white/95 p-4 shadow-xs space-y-3.5">
                 <div class="space-y-1.5">
                   <h3 class="font-bold text-base text-slate-900 leading-snug">Template Format Dokumen Word (${uploadType})</h3>
                   <p class="text-xs text-slate-600 leading-relaxed">
                     ${isSkb
-                      ? 'Sistem membaca soal SKB beserta <strong>nama subtes</strong> (misalnya <code class="bg-slate-100 px-1.5 py-0.5 rounded font-semibold">(SKB - Kompetensi Teknis)</code>), <strong>gambar</strong>, serta <strong>tabel</strong> di dalam dokumen Word (.docx).'
-                      : 'Sistem membaca soal SKD beserta <strong>jenis subtes</strong> (misalnya <code class="bg-slate-100 px-1.5 py-0.5 rounded font-semibold">(TWK - Nasionalisme)</code>, <code class="bg-slate-100 px-1.5 py-0.5 rounded font-semibold">(TIU - Kemampuan Numerik)</code>, <code class="bg-slate-100 px-1.5 py-0.5 rounded font-semibold">(TKP - Pelayanan Publik)</code>), <strong>gambar</strong>, <strong>tabel</strong>, dan <strong>bobot TKP 1–5</strong>.'}
+                      ? 'Sistem membaca soal SKB beserta <strong>nama subtes</strong> (misalnya <code class="bg-slate-100 px-1.5 py-0.5 font-semibold">(SKB - Kompetensi Teknis)</code>), <strong>gambar</strong>, serta <strong>tabel</strong> di dalam dokumen Word (.docx).'
+                      : 'Sistem membaca soal SKD beserta <strong>jenis subtes</strong> (misalnya <code class="bg-slate-100 px-1.5 py-0.5 font-semibold">(TWK - Nasionalisme)</code>, <code class="bg-slate-100 px-1.5 py-0.5 font-semibold">(TIU - Kemampuan Numerik)</code>, <code class="bg-slate-100 px-1.5 py-0.5 font-semibold">(TKP - Pelayanan Publik)</code>), <strong>gambar</strong>, <strong>tabel</strong>, dan <strong>bobot TKP 1–5</strong>.'}
                   </p>
                 </div>
 
                 <div>
-                  <button onclick="downloadWordTemplate('${uploadType}')" class="w-full sm:w-auto px-4 py-2.5 rounded-xl ${isSkb ? 'bg-teal-600 hover:bg-teal-700' : 'bg-blue-600 hover:bg-blue-700'} text-white text-xs font-bold transition inline-flex items-center justify-center gap-2 shadow-2xs">
+                  <button onclick="downloadWordTemplate('${uploadType}')" class="w-full sm:w-auto px-4 py-2.5 ${isSkb ? 'bg-teal-600 hover:bg-teal-700' : 'bg-blue-600 hover:bg-blue-700'} text-white text-xs font-bold transition inline-flex items-center justify-center gap-2 shadow-2xs">
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
                     Unduh Template ${uploadType} (.doc)
                   </button>
                 </div>
 
-                <pre class="p-3.5 rounded-xl bg-slate-900 text-slate-100 text-[11px] leading-relaxed overflow-x-auto font-mono">${isSkb ? `1. (SKB - Kompetensi Teknis) Teks pertanyaan kompetensi bidang...
+                <pre class="p-3.5 bg-slate-900 text-slate-100 text-xs leading-relaxed overflow-x-auto font-mono">${isSkb ? `1. (SKB - Kompetensi Teknis) Teks pertanyaan kompetensi bidang...
 A. Pilihan jawaban A
 B. Pilihan jawaban B
 C. Pilihan jawaban C
@@ -4420,51 +4378,51 @@ Pembahasan: Penjelasan prioritas nilai tertinggi.`}</pre>
       return `
         <div class="space-y-3">
           <!-- Ringkasan Skor -->
-          <div class="p-3 rounded-2xl ${isSkb ? 'bg-teal-50/80 border border-teal-200' : 'bg-blue-50/80 border border-blue-200'} flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="p-3 ${isSkb ? 'bg-teal-50/80' : 'bg-blue-50/80'} flex flex-wrap items-center justify-between gap-2 text-xs">
             <div>
-              <div class="text-[11px] text-slate-500">${escapeHtml(record.date)} • ${escapeHtml(record.modeLabel || 'Simulasi CAT')}</div>
-              <div class="font-extrabold text-sm text-slate-900 mt-0.5">Total Skor: <span class="${isSkb ? 'text-teal-700' : 'text-blue-700'}">${record.total}</span></div>
+              <div class="text-xs text-slate-500">${escapeHtml(record.date)} / ${escapeHtml(record.modeLabel || 'Simulasi CAT')}</div>
+              <div class="font-bold text-sm text-slate-900 mt-0.5">Total Skor: <span class="${isSkb ? 'text-teal-700' : 'text-blue-700'}">${record.total}</span></div>
             </div>
             ${!isSkb ? `
-              <div class="flex flex-wrap gap-1.5 text-[11px]">
-                <span class="px-2 py-1 rounded-lg bg-white border border-blue-200 font-bold text-blue-900">TWK: ${record.twk}</span>
-                <span class="px-2 py-1 rounded-lg bg-white border border-indigo-200 font-bold text-indigo-900">TIU: ${record.tiu}</span>
-                <span class="px-2 py-1 rounded-lg bg-white border border-purple-200 font-bold text-purple-900">TKP: ${record.tkp}</span>
+              <div class="flex flex-wrap gap-1.5 text-xs">
+                <span class="px-2 py-1 bg-white font-bold text-blue-900">TWK: ${record.twk}</span>
+                <span class="px-2 py-1 bg-white font-bold text-indigo-900">TIU: ${record.tiu}</span>
+                <span class="px-2 py-1 bg-white font-bold text-purple-900">TKP: ${record.tkp}</span>
               </div>
             ` : `
-              <span class="px-2.5 py-1 rounded-lg bg-white border border-teal-200 font-bold text-teal-800 text-[11px]">Skor SKB: ${record.skb ?? record.total}</span>
+              <span class="px-2.5 py-1 bg-white font-bold text-teal-800 text-xs">Skor SKB: ${record.skb ?? record.total}</span>
             `}
           </div>
 
           ${allItems.length === 0 ? `
-            <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800">
-              Catatan sesi ini direkam secara manual (tanpa rincian butir soal interaktif).
+            <div class="p-4 bg-amber-50 text-xs text-amber-800">
+              Sesi ini dicatat manual, tanpa rincian soal.
             </div>
           ` : `
             <!-- Filter Subtes & Status -->
             <div class="flex flex-wrap items-center justify-between gap-1.5">
               ${!isSkb ? `
                 <div class="flex flex-wrap gap-1">
-                  <button type="button" onclick="selectScoreDetailCategory('ALL')" class="px-2 py-1 rounded-lg text-[11px] font-bold transition ${ScoreDetailModalState.category === 'ALL' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+                  <button type="button" onclick="selectScoreDetailCategory('ALL')" class="px-2 py-1 text-xs font-bold transition ${ScoreDetailModalState.category === 'ALL' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
                     Semua (${allItems.length})
                   </button>
-                  <button type="button" onclick="selectScoreDetailCategory('TWK')" class="px-2 py-1 rounded-lg text-[11px] font-bold transition ${ScoreDetailModalState.category === 'TWK' ? 'bg-blue-600 text-white' : 'bg-blue-50 text-blue-800 hover:bg-blue-100'}">
+                  <button type="button" onclick="selectScoreDetailCategory('TWK')" class="px-2 py-1 text-xs font-bold transition ${ScoreDetailModalState.category === 'TWK' ? 'bg-blue-600 text-white' : 'bg-blue-50 text-blue-800 hover:bg-blue-100'}">
                     TWK (${twkCount})
                   </button>
-                  <button type="button" onclick="selectScoreDetailCategory('TIU')" class="px-2 py-1 rounded-lg text-[11px] font-bold transition ${ScoreDetailModalState.category === 'TIU' ? 'bg-indigo-600 text-white' : 'bg-indigo-50 text-indigo-800 hover:bg-indigo-100'}">
+                  <button type="button" onclick="selectScoreDetailCategory('TIU')" class="px-2 py-1 text-xs font-bold transition ${ScoreDetailModalState.category === 'TIU' ? 'bg-indigo-600 text-white' : 'bg-indigo-50 text-indigo-800 hover:bg-indigo-100'}">
                     TIU (${tiuCount})
                   </button>
-                  <button type="button" onclick="selectScoreDetailCategory('TKP')" class="px-2 py-1 rounded-lg text-[11px] font-bold transition ${ScoreDetailModalState.category === 'TKP' ? 'bg-purple-600 text-white' : 'bg-purple-50 text-purple-800 hover:bg-purple-100'}">
+                  <button type="button" onclick="selectScoreDetailCategory('TKP')" class="px-2 py-1 text-xs font-bold transition ${ScoreDetailModalState.category === 'TKP' ? 'bg-purple-600 text-white' : 'bg-purple-50 text-purple-800 hover:bg-purple-100'}">
                     TKP (${tkpCount})
                   </button>
                 </div>
               ` : '<div></div>'}
 
               <div class="flex gap-1">
-                <button type="button" onclick="selectScoreDetailStatus('ALL')" class="px-2 py-1 rounded-lg text-[11px] font-bold transition ${ScoreDetailModalState.filterStatus === 'ALL' ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-700'}">
+                <button type="button" onclick="selectScoreDetailStatus('ALL')" class="px-2 py-1 text-xs font-bold transition ${ScoreDetailModalState.filterStatus === 'ALL' ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-700'}">
                   Semua
                 </button>
-                <button type="button" onclick="selectScoreDetailStatus('WRONG')" class="px-2 py-1 rounded-lg text-[11px] font-bold transition ${ScoreDetailModalState.filterStatus === 'WRONG' ? 'bg-rose-600 text-white' : 'bg-rose-50 text-rose-700'}">
+                <button type="button" onclick="selectScoreDetailStatus('WRONG')" class="px-2 py-1 text-xs font-bold transition ${ScoreDetailModalState.filterStatus === 'WRONG' ? 'bg-rose-600 text-white' : 'bg-rose-50 text-rose-700'}">
                   Perlu Evaluasi
                 </button>
               </div>
@@ -4472,8 +4430,8 @@ Pembahasan: Penjelasan prioritas nilai tertinggi.`}</pre>
 
             <!-- Grid Nomor Soal -->
             <div class="space-y-1">
-              <div class="text-[11px] font-bold text-slate-500">Pilih Nomor Soal (${filteredItems.length} soal):</div>
-              <div class="max-h-24 overflow-y-auto p-2 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-6 sm:grid-cols-9 gap-1.5">
+              <div class="text-xs font-bold text-slate-500">Pilih Nomor Soal (${filteredItems.length} soal):</div>
+              <div class="max-h-24 overflow-y-auto p-2 bg-slate-50 grid grid-cols-6 sm:grid-cols-9 gap-1.5">
                 ${filteredItems.map((item, idx) => {
                   const isSelected = idx === ScoreDetailModalState.selectedIndex;
                   const good = item.isTkp ? item.earnedPoints === 5 : item.isCorrect;
@@ -4482,7 +4440,7 @@ Pembahasan: Penjelasan prioritas nilai tertinggi.`}</pre>
                     : (item.userAnswer ? 'bg-rose-100 text-rose-900 border border-rose-300' : 'bg-white text-slate-600 border border-slate-200');
                   if (isSelected) btnColor = 'bg-blue-600 text-white shadow-2xs';
                   return `
-                    <button type="button" onclick="selectScoreDetailIndex(${idx})" class="h-7 rounded-lg text-[11px] font-bold transition ${btnColor}">
+                    <button type="button" onclick="selectScoreDetailIndex(${idx})" class="h-7 text-xs font-bold transition ${btnColor}">
                       ${item.num}
                     </button>
                   `;
@@ -4492,13 +4450,13 @@ Pembahasan: Penjelasan prioritas nilai tertinggi.`}</pre>
 
             <!-- Detail Jawaban & Pembahasan Nomor Terpilih -->
             ${activeItem ? `
-              <div class="max-h-64 overflow-y-auto p-3.5 rounded-2xl bg-white border border-slate-200 space-y-2.5 text-xs">
-                <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
+              <div class="max-h-64 overflow-y-auto p-3.5 bg-white space-y-2.5 text-xs">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-2">
                   <div class="flex items-center gap-1.5">
-                    <span class="px-2 py-0.5 rounded-md bg-slate-900 text-white font-bold">No. ${activeItem.num}</span>
-                    <span class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-800 font-semibold">${escapeHtml(activeItem.category)}${activeItem.subtopic ? ' - ' + escapeHtml(activeItem.subtopic) : ''}</span>
+                    <span class="px-2 py-0.5 bg-slate-900 text-white font-bold">No. ${activeItem.num}</span>
+                    <span class="px-2 py-0.5 bg-blue-50 text-blue-800 font-semibold">${escapeHtml(activeItem.category)}${activeItem.subtopic ? ' - ' + escapeHtml(activeItem.subtopic) : ''}</span>
                   </div>
-                  <span class="px-2 py-0.5 rounded-md font-extrabold ${activeItem.isTkp ? 'bg-purple-100 text-purple-800' : (activeItem.isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800')}">
+                  <span class="px-2 py-0.5 font-bold ${activeItem.isTkp ? 'bg-purple-100 text-purple-800' : (activeItem.isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800')}">
                     ${activeItem.isTkp ? `Poin Anda: ${activeItem.earnedPoints}/5` : (activeItem.isCorrect ? 'Benar (+5)' : 'Salah (0)')}
                   </span>
                 </div>
@@ -4518,9 +4476,9 @@ Pembahasan: Penjelasan prioritas nilai tertinggi.`}</pre>
                     else if (isUserPick) cardCls = 'bg-rose-50 border-rose-400 text-rose-950 font-semibold';
 
                     return `
-                      <div class="p-2 rounded-xl border ${cardCls} flex items-start justify-between gap-2">
+                      <div class="p-2 ${cardCls} flex items-start justify-between gap-2">
                         <span class="flex items-start gap-1.5 min-w-0"><strong>${key}.</strong> ${renderRichOptionText(activeItem, key, val)}</span>
-                        <span class="shrink-0 text-[10px] font-bold">
+                        <span class="shrink-0 text-[11px] font-bold">
                           ${pts !== null ? `[${pts} Poin] ` : ''}
                           ${isUserPick ? '(Jawaban Anda) ' : ''}
                           ${isCorrectPick ? '✓' : ''}
@@ -4530,16 +4488,16 @@ Pembahasan: Penjelasan prioritas nilai tertinggi.`}</pre>
                   }).join('')}
                 </div>
 
-                <div class="p-3 rounded-xl bg-blue-50/80 border border-blue-200 text-slate-700 leading-relaxed">
+                <div class="p-3 bg-blue-50/80 text-slate-700 leading-relaxed">
                   <strong class="text-blue-900">Pembahasan:</strong> ${renderRichExplanationText(activeItem)}
                 </div>
 
                 <div class="flex items-center justify-between pt-1">
-                  <button type="button" onclick="selectScoreDetailIndex(${ScoreDetailModalState.selectedIndex - 1})" ${ScoreDetailModalState.selectedIndex <= 0 ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-semibold disabled:opacity-40 hover:bg-slate-200">
+                  <button type="button" onclick="selectScoreDetailIndex(${ScoreDetailModalState.selectedIndex - 1})" ${ScoreDetailModalState.selectedIndex <= 0 ? 'disabled' : ''} class="px-2.5 py-1 bg-slate-100 text-slate-700 font-semibold disabled:opacity-40 hover:bg-slate-200">
                     ← Sebelumnya
                   </button>
-                  <span class="text-[11px] text-slate-400">${ScoreDetailModalState.selectedIndex + 1} / ${filteredItems.length}</span>
-                  <button type="button" onclick="selectScoreDetailIndex(${ScoreDetailModalState.selectedIndex + 1})" ${ScoreDetailModalState.selectedIndex >= filteredItems.length - 1 ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-semibold disabled:opacity-40 hover:bg-slate-200">
+                  <span class="text-xs text-slate-400">${ScoreDetailModalState.selectedIndex + 1} / ${filteredItems.length}</span>
+                  <button type="button" onclick="selectScoreDetailIndex(${ScoreDetailModalState.selectedIndex + 1})" ${ScoreDetailModalState.selectedIndex >= filteredItems.length - 1 ? 'disabled' : ''} class="px-2.5 py-1 bg-slate-100 text-slate-700 font-semibold disabled:opacity-40 hover:bg-slate-200">
                     Berikutnya →
                   </button>
                 </div>
@@ -4594,13 +4552,13 @@ Pembahasan: Penjelasan prioritas nilai tertinggi.`}</pre>
       if (record.reviewItems && record.reviewItems.length > 0) {
         actions.push({
           label: 'Buka Halaman Penuh',
-          className: 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white hover:bg-blue-700 transition',
+          className: 'px-4 py-2 text-xs sm:text-sm font-bold bg-blue-600 text-white hover:bg-blue-700 transition',
           onClick: () => openReviewForRecord(record.id)
         });
       }
 
       openModal(
-        `Detail Skor & Pembahasan — ${record.packageTitle}`,
+        `Detail Skor & Pembahasan: ${record.packageTitle}`,
         `<div id="score-detail-dynamic-container">${renderScoreDetailDynamic()}</div>`,
         actions
       );
@@ -4695,19 +4653,19 @@ Pembahasan: Penjelasan prioritas nilai tertinggi.`}</pre>
       };
 
       return `
-        <div class="space-y-5 animate-fade-in">
+        <div class="space-y-4 animate-fade-in">
           <!-- Header Pencatatan & Riwayat Skor dengan Border Putih -->
-          <div class="bg-white/95 border-2 border-white rounded-2xl p-4 sm:p-5 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="bg-white/95 p-4 sm:p-5 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Pencatatan &amp; Riwayat Skor</h2>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Pencatatan &amp; Riwayat Skor</h2>
               <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Rekam hasil tryout dan pelajari kembali kunci jawaban serta pembahasan setiap sesi</p>
             </div>
             <div class="flex items-center gap-2 shrink-0">
-              <button onclick="openManualScoreModal('${activeTab}')" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition">
+              <button onclick="openManualScoreModal('${activeTab}')" class="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition">
                 + Catat Skor Manual
               </button>
               ${AppState.scoreHistory.length > 0 ? `
-                <button onclick="confirmClearAllScores()" class="px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold text-xs transition">
+                <button onclick="confirmClearAllScores()" class="px-3.5 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold text-xs transition">
                   Hapus Semua
                 </button>
               ` : ''}
@@ -4715,28 +4673,28 @@ Pembahasan: Penjelasan prioritas nilai tertinggi.`}</pre>
           </div>
 
           <!-- Tab Geser Riwayat Skor SKD & SKB -->
-          <div class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-slate-200/70">
-            <button type="button" onclick="setScoresTab('SKD')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-2 ${activeTab === 'SKD' ? 'bg-white text-blue-700 shadow-xs' : 'text-slate-600 hover:text-slate-900'}">
+          <div class="grid grid-cols-2 gap-2 p-1.5 bg-slate-200/70">
+            <button type="button" onclick="setScoresTab('SKD')" class="py-2.5 px-3 text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 ${activeTab === 'SKD' ? 'bg-white text-blue-700 shadow-xs' : 'text-slate-600 hover:text-slate-900'}">
               <span>Riwayat Skor SKD</span>
-              <span class="px-2 py-0.5 rounded-full text-[11px] ${activeTab === 'SKD' ? 'bg-blue-100 text-blue-800' : 'bg-slate-300/70 text-slate-700'}">${skdRecords.length}</span>
+              <span class="px-2 py-0.5 text-xs ${activeTab === 'SKD' ? 'bg-blue-100 text-blue-800' : 'bg-slate-300/70 text-slate-700'}">${skdRecords.length}</span>
             </button>
-            <button type="button" onclick="setScoresTab('SKB')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-2 ${activeTab === 'SKB' ? 'bg-white text-teal-700 shadow-xs' : 'text-slate-600 hover:text-slate-900'}">
+            <button type="button" onclick="setScoresTab('SKB')" class="py-2.5 px-3 text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 ${activeTab === 'SKB' ? 'bg-white text-teal-700 shadow-xs' : 'text-slate-600 hover:text-slate-900'}">
               <span>Riwayat Skor SKB</span>
-              <span class="px-2 py-0.5 rounded-full text-[11px] ${activeTab === 'SKB' ? 'bg-teal-100 text-teal-800' : 'bg-slate-300/70 text-slate-700'}">${skbRecords.length}</span>
+              <span class="px-2 py-0.5 text-xs ${activeTab === 'SKB' ? 'bg-teal-100 text-teal-800' : 'bg-slate-300/70 text-slate-700'}">${skbRecords.length}</span>
             </button>
           </div>
 
           <!-- Kontrol Urutkan Rapih (Waktu Selesai, Nama, Nilai Asc/Desc) -->
-          <div class="flex flex-wrap items-center justify-between gap-2 bg-white/95 border border-slate-200 rounded-2xl px-3.5 py-2.5 shadow-2xs">
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-white/95 px-3.5 py-2.5 shadow-2xs">
             <span class="text-xs font-bold text-slate-600">Urutkan riwayat ${activeTab} (klik ulang untuk Asc/Desc):</span>
             <div class="flex flex-wrap items-center gap-1.5">
-              <button type="button" onclick="setScoresSort('time')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${sortBtnClass('time')}">
+              <button type="button" onclick="setScoresSort('time')" class="px-3 py-1.5 text-xs font-bold transition ${sortBtnClass('time')}">
                 Waktu Selesai${sortArrow('time')}
               </button>
-              <button type="button" onclick="setScoresSort('name')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${sortBtnClass('name')}">
+              <button type="button" onclick="setScoresSort('name')" class="px-3 py-1.5 text-xs font-bold transition ${sortBtnClass('name')}">
                 Nama Paket${sortArrow('name')}
               </button>
-              <button type="button" onclick="setScoresSort('score')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${sortBtnClass('score')}">
+              <button type="button" onclick="setScoresSort('score')" class="px-3 py-1.5 text-xs font-bold transition ${sortBtnClass('score')}">
                 Nilai${sortArrow('score')}
               </button>
             </div>
@@ -4745,9 +4703,9 @@ Pembahasan: Penjelasan prioritas nilai tertinggi.`}</pre>
           <!-- Area Daftar Riwayat Skor (Mendukung Swipe Kiri/Kanan) -->
           <div id="scores-swipe-area" class="touch-pan-y min-h-[200px]">
             ${sortedRecords.length === 0 ? `
-              <div class="bg-white/95 rounded-2xl border border-dashed border-slate-300 p-10 text-center space-y-3">
+              <div class="bg-white/95 border border-dashed border-slate-300 p-6 text-center space-y-3">
                 <p class="text-sm font-semibold text-slate-600">Belum ada riwayat skor ${activeTab} yang tercatat.</p>
-                <button onclick="openPackagesWithTab('${activeTab}')" class="px-4 py-2.5 rounded-xl ${isSkb ? 'bg-teal-600 hover:bg-teal-700' : 'bg-blue-600 hover:bg-blue-700'} text-white font-bold text-xs transition">
+                <button onclick="openPackagesWithTab('${activeTab}')" class="px-4 py-2.5 ${isSkb ? 'bg-teal-600 hover:bg-teal-700' : 'bg-blue-600 hover:bg-blue-700'} text-white font-bold text-xs transition">
                   Mulai Simulasi ${activeTab} Sekarang
                 </button>
               </div>
@@ -4757,36 +4715,36 @@ Pembahasan: Penjelasan prioritas nilai tertinggi.`}</pre>
                   const recIsSkb = rec.examType === 'SKB';
                   const hasReview = rec.reviewItems && rec.reviewItems.length > 0;
                   return `
-                    <div class="bg-white/95 rounded-2xl border ${recIsSkb ? 'border-teal-200 border-l-4 border-l-teal-600' : 'border-blue-200 border-l-4 border-l-blue-600'} p-3.5 sm:px-4 sm:py-3 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="bg-white/95 p-3.5 sm:px-4 sm:py-3 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div class="min-w-0 space-y-1">
                         <div class="flex flex-wrap items-center gap-1.5">
-                          <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ${recIsSkb ? 'bg-teal-100 text-teal-800' : 'bg-blue-100 text-blue-800'}">${escapeHtml(rec.examType || 'SKD')}</span>
-                          <span class="text-[11px] text-slate-400">${escapeHtml(rec.date)}</span>
-                          ${rec.modeLabel ? `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-semibold">${escapeHtml(rec.modeLabel)}</span>` : ''}
+                          <span class="px-2 py-0.5 text-[11px] font-bold ${recIsSkb ? 'bg-teal-100 text-teal-800' : 'bg-blue-100 text-blue-800'}">${escapeHtml(rec.examType || 'SKD')}</span>
+                          <span class="text-xs text-slate-400">${escapeHtml(rec.date)}</span>
+                          ${rec.modeLabel ? `<span class="px-2 py-0.5 bg-slate-100 text-slate-600 text-[11px] font-semibold">${escapeHtml(rec.modeLabel)}</span>` : ''}
                         </div>
                         <h4 class="font-bold text-xs sm:text-sm text-slate-900 truncate">${escapeHtml(rec.packageTitle)}</h4>
                         <div class="flex flex-wrap items-center gap-2 text-xs">
-                          <span class="font-extrabold ${recIsSkb ? 'text-teal-700' : 'text-blue-700'}">Total: ${rec.total}</span>
+                          <span class="font-bold ${recIsSkb ? 'text-teal-700' : 'text-blue-700'}">Total: ${rec.total}</span>
                           ${!recIsSkb ? `
-                            <span class="text-slate-500">• TWK: <strong>${rec.twk}</strong></span>
-                            <span class="text-slate-500">• TIU: <strong>${rec.tiu}</strong></span>
-                            <span class="text-slate-500">• TKP: <strong>${rec.tkp}</strong></span>
+                            <span class="text-slate-500">TWK: <strong>${rec.twk}</strong></span>
+                            <span class="text-slate-500">TIU: <strong>${rec.tiu}</strong></span>
+                            <span class="text-slate-500">TKP: <strong>${rec.tkp}</strong></span>
                           ` : `
-                            <span class="text-slate-500">• Skor SKB: <strong>${rec.skb ?? rec.total}</strong></span>
+                            <span class="text-slate-500">Skor SKB: <strong>${rec.skb ?? rec.total}</strong></span>
                           `}
                         </div>
                       </div>
 
                       <div class="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
-                        <button onclick="openScoreDetailModal('${rec.id}')" class="px-3 py-1.5 rounded-xl ${recIsSkb ? 'bg-teal-600 hover:bg-teal-700' : 'bg-blue-600 hover:bg-blue-700'} text-white font-bold text-xs transition">
+                        <button onclick="openScoreDetailModal('${rec.id}')" class="px-3 py-1.5 ${recIsSkb ? 'bg-teal-600 hover:bg-teal-700' : 'bg-blue-600 hover:bg-blue-700'} text-white font-bold text-xs transition">
                           Detail &amp; Pembahasan
                         </button>
                         ${hasReview ? `
-                          <button onclick="openReviewForRecord('${rec.id}')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition" title="Buka di Halaman Penuh">
+                          <button onclick="openReviewForRecord('${rec.id}')" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition" title="Buka di Halaman Penuh">
                             Layar Penuh
                           </button>
                         ` : ''}
-                        <button onclick="deleteScoreRecord('${rec.id}')" class="p-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 transition" title="Hapus Catatan">
+                        <button onclick="deleteScoreRecord('${rec.id}')" class="p-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 transition" title="Hapus Catatan">
                           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                         </button>
                       </div>
@@ -4808,32 +4766,32 @@ Pembahasan: Penjelasan prioritas nilai tertinggi.`}</pre>
           <div class="space-y-3 text-left">
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Jenis Ujian</label>
-              <select id="manual-exam-type" onchange="toggleManualScoreFields()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+              <select id="manual-exam-type" onchange="toggleManualScoreFields()" class="w-full px-3 py-2 border border-slate-300 text-xs font-semibold">
                 <option value="SKD" ${initType === 'SKD' ? 'selected' : ''}>SKD (TWK, TIU, TKP)</option>
                 <option value="SKB" ${initType === 'SKB' ? 'selected' : ''}>SKB (Seleksi Kompetensi Bidang)</option>
               </select>
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Paket / Sumber Tryout</label>
-              <input id="manual-pkg-title" type="text" placeholder="Contoh: Tryout SKD Mandiri #1" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+              <input id="manual-pkg-title" type="text" placeholder="Contoh: Tryout SKD Mandiri #1" class="w-full px-3 py-2 border border-slate-300 text-xs" />
             </div>
             <div id="manual-skd-fields" class="${initType === 'SKB' ? 'hidden' : 'grid grid-cols-3 gap-2'}">
               <div>
-                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Skor TWK</label>
-                <input id="manual-twk" type="number" min="0" max="150" value="100" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Skor TWK</label>
+                <input id="manual-twk" type="number" min="0" max="150" value="100" class="w-full px-3 py-2 border border-slate-300 text-xs font-bold" />
               </div>
               <div>
-                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Skor TIU</label>
-                <input id="manual-tiu" type="number" min="0" max="175" value="120" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Skor TIU</label>
+                <input id="manual-tiu" type="number" min="0" max="175" value="120" class="w-full px-3 py-2 border border-slate-300 text-xs font-bold" />
               </div>
               <div>
-                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Skor TKP</label>
-                <input id="manual-tkp" type="number" min="0" max="225" value="185" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Skor TKP</label>
+                <input id="manual-tkp" type="number" min="0" max="225" value="185" class="w-full px-3 py-2 border border-slate-300 text-xs font-bold" />
               </div>
             </div>
             <div id="manual-skb-fields" class="${initType === 'SKB' ? '' : 'hidden'}">
-              <label class="block text-[11px] font-semibold text-slate-700 mb-1">Total Skor SKB</label>
-              <input id="manual-skb" type="number" min="0" max="500" value="380" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Total Skor SKB</label>
+              <input id="manual-skb" type="number" min="0" max="500" value="380" class="w-full px-3 py-2 border border-slate-300 text-xs font-bold" />
             </div>
           </div>
         `,
@@ -4841,7 +4799,7 @@ Pembahasan: Penjelasan prioritas nilai tertinggi.`}</pre>
           { label: 'Batal' },
           {
             label: 'Simpan Skor',
-            className: 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white hover:bg-blue-700 transition',
+            className: 'px-4 py-2 text-xs sm:text-sm font-bold bg-blue-600 text-white hover:bg-blue-700 transition',
             onClick: async () => {
               const examType = (document.getElementById('manual-exam-type') || {}).value || 'SKD';
               const title = ((document.getElementById('manual-pkg-title') || {}).value || '').trim() || `Latihan ${examType} Manual`;
@@ -4925,7 +4883,7 @@ Pembahasan: Penjelasan prioritas nilai tertinggi.`}</pre>
           { label: 'Batal' },
           {
             label: 'Hapus Semua',
-            className: 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-rose-600 text-white hover:bg-rose-700 transition',
+            className: 'px-4 py-2 text-xs sm:text-sm font-bold bg-rose-600 text-white hover:bg-rose-700 transition',
             onClick: async () => {
               AppState.scoreHistory = [];
               await saveScoresToStorage();
@@ -4956,9 +4914,9 @@ Pembahasan: Penjelasan prioritas nilai tertinggi.`}</pre>
       const rec = AppState.selectedReviewRecord;
       if (!rec || !rec.reviewItems) {
         return `
-          <div class="p-8 bg-white/95 rounded-2xl border border-slate-200 text-center space-y-3">
+          <div class="p-5 bg-white/95 text-center space-y-3">
             <p class="text-sm text-slate-600">Tidak ada sesi pembahasan yang dipilih.</p>
-            <button onclick="navigateTo('scores')" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">Kembali ke Riwayat Skor</button>
+            <button onclick="navigateTo('scores')" class="px-4 py-2 bg-blue-600 text-white text-xs font-bold">Kembali ke Riwayat Skor</button>
           </div>
         `;
       }
@@ -4975,58 +4933,58 @@ Pembahasan: Penjelasan prioritas nilai tertinggi.`}</pre>
       const activeItem = items[currentIdx];
 
       return `
-        <div class="space-y-5 animate-fade-in">
+        <div class="space-y-4 animate-fade-in">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <button onclick="navigateTo('scores')" class="text-xs font-bold text-blue-600 hover:underline mb-1 inline-block">← Kembali ke Riwayat Skor</button>
-              <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Pembahasan: ${escapeHtml(rec.packageTitle)}</h2>
-              <p class="text-xs text-slate-500">Total Skor: <strong>${rec.total}</strong> • ${escapeHtml(rec.date)}</p>
+              <h2 class="text-lg sm:text-xl font-bold text-slate-900">Pembahasan: ${escapeHtml(rec.packageTitle)}</h2>
+              <p class="text-xs text-slate-500">Total Skor: <strong>${rec.total}</strong> / ${escapeHtml(rec.date)}</p>
             </div>
 
             <div class="flex flex-wrap gap-1.5">
               ${['ALL', 'WRONG', ...(rec.examType === 'SKD' ? ['TWK', 'TIU', 'TKP'] : [])].map(f => {
                 const labelMap = { ALL: 'Semua', WRONG: 'Perlu Evaluasi', TWK: 'TWK', TIU: 'TIU', TKP: 'TKP' };
                 const active = AppState.reviewFilter === f;
-                return `<button onclick="AppState.reviewFilter='${f}'; AppState.reviewSelectedIndex=0; renderCurrentView()" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${active ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'}">${labelMap[f]}</button>`;
+                return `<button onclick="AppState.reviewFilter='${f}'; AppState.reviewSelectedIndex=0; renderCurrentView()" class="px-3 py-1.5 text-xs font-bold transition ${active ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'}">${labelMap[f]}</button>`;
               }).join('')}
             </div>
           </div>
 
           ${items.length === 0 ? `
-            <div class="p-8 bg-white/95 rounded-2xl border border-slate-200 text-center text-sm text-slate-500">
+            <div class="p-5 bg-white/95 text-center text-sm text-slate-500">
               Tidak ada butir soal pada filter kategori ini.
             </div>
           ` : `
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
               <!-- Nomor Soal -->
-              <div class="bg-white/95 rounded-2xl border border-slate-200 p-4 h-fit">
-                <div class="text-xs font-bold text-slate-700 mb-3">Nomor Soal (${items.length})</div>
+              <nav aria-label="Nomor soal" class="bg-white/95 p-4 h-fit">
+<h3 class="text-sm font-bold text-slate-700 mb-3">Nomor Soal (${items.length})</h3>
                 <div class="grid grid-cols-6 sm:grid-cols-8 lg:grid-cols-5 gap-1.5 max-h-80 overflow-y-auto">
                   ${items.map((item, idx) => {
                     const isSelected = idx === currentIdx;
                     const good = item.isTkp ? item.earnedPoints === 5 : item.isCorrect;
                     let colorCls = good ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : (item.userAnswer ? 'bg-rose-100 text-rose-800 border-rose-300' : 'bg-slate-100 text-slate-600 border-slate-200');
                     if (isSelected) colorCls = 'bg-blue-600 text-white border-blue-600';
-                    return `<button onclick="AppState.reviewSelectedIndex=${idx}; renderCurrentView()" class="h-9 rounded-lg border text-xs font-bold transition ${colorCls}">${item.num}</button>`;
+                    return `<button onclick="AppState.reviewSelectedIndex=${idx}; renderCurrentView()" class="h-9 text-xs font-bold transition ${colorCls}">${item.num}</button>`;
                   }).join('')}
                 </div>
               </div>
 
               <!-- Detail Soal & Pembahasan -->
-              <div class="lg:col-span-2 bg-white/95 rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+              <article class="lg:col-span-2 bg-white/95 p-4 sm:p-5 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3">
                   <div class="flex items-center gap-2">
-                    <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-bold">Soal No. ${activeItem.num}</span>
-                    <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-800 text-xs font-semibold">${escapeHtml(activeItem.category)}${activeItem.subtopic ? ' - ' + escapeHtml(activeItem.subtopic) : ''}</span>
+                    <span class="px-2.5 py-1 bg-slate-900 text-white text-xs font-bold">Soal No. ${activeItem.num}</span>
+                    <span class="px-2.5 py-1 bg-blue-50 text-blue-800 text-xs font-semibold">${escapeHtml(activeItem.category)}${activeItem.subtopic ? ' - ' + escapeHtml(activeItem.subtopic) : ''}</span>
                   </div>
-                  <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${activeItem.isTkp ? 'bg-purple-100 text-purple-800' : (activeItem.isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800')}">
+                  <span class="px-2.5 py-1 text-xs font-bold ${activeItem.isTkp ? 'bg-purple-100 text-purple-800' : (activeItem.isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800')}">
                     ${activeItem.isTkp ? `Skor Diperoleh: ${activeItem.earnedPoints} / 5` : (activeItem.isCorrect ? 'Jawaban Benar (+5)' : 'Jawaban Kurang Tepat (0)')}
                   </span>
                 </div>
 
                 <div class="text-sm text-slate-800 leading-relaxed font-medium">${renderRichQuestionText(activeItem)}</div>
 
-                <div class="space-y-2">
+                <ul class="space-y-2">
                   ${Object.entries(activeItem.options || {}).map(([key, val]) => {
                     const isUserPick = activeItem.userAnswer === key;
                     const isCorrectPick = activeItem.isTkp ? (activeItem.scores && activeItem.scores[key] === 5) : (activeItem.correctAnswer === key);
@@ -5037,27 +4995,28 @@ Pembahasan: Penjelasan prioritas nilai tertinggi.`}</pre>
                     else if (isUserPick) cardCls = 'bg-rose-50 border-rose-400 text-rose-950 font-semibold';
 
                     return `
-                      <div class="p-3 rounded-xl border text-xs sm:text-sm flex items-start justify-between gap-2 ${cardCls}">
+                      <li class="p-3 text-xs sm:text-sm flex items-start justify-between gap-2 ${cardCls}">
                         <span class="flex items-start gap-1.5 min-w-0"><strong>${key}.</strong> ${renderRichOptionText(activeItem, key, val)}</span>
-                        <span class="shrink-0 text-[11px] font-bold">
+                        <span class="shrink-0 text-xs font-bold">
                           ${pts !== null ? `[${pts} Poin] ` : ''}
                           ${isUserPick ? '(Pilihan Anda) ' : ''}
                           ${isCorrectPick ? '✓ Terbaik' : ''}
                         </span>
-                      </div>
+                      </li>
                     `;
                   }).join('')}
-                </div>
+                </ul>
 
-                <div class="p-4 rounded-xl bg-blue-50/70 border border-blue-200 text-xs sm:text-sm text-slate-700 leading-relaxed">
-                  <strong class="text-blue-900">Pembahasan:</strong> ${renderRichExplanationText(activeItem)}
-                </div>
+                <section class="p-4 bg-blue-50/70 text-xs sm:text-sm text-slate-700 leading-relaxed">
+<h3 class="font-bold text-blue-900 mb-1">Pembahasan</h3>
+<div>${renderRichExplanationText(activeItem)}</div>
+</section>
 
                 <div class="flex justify-between pt-2">
-                  <button onclick="AppState.reviewSelectedIndex=Math.max(0, ${currentIdx}-1); renderCurrentView()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold hover:bg-slate-200">← Sebelumnya</button>
-                  <button onclick="AppState.reviewSelectedIndex=Math.min(${items.length}-1, ${currentIdx}+1); renderCurrentView()" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700">Berikutnya →</button>
+                  <button onclick="AppState.reviewSelectedIndex=Math.max(0, ${currentIdx}-1); renderCurrentView()" class="px-4 py-2 bg-slate-100 text-slate-700 text-xs font-bold hover:bg-slate-200">← Sebelumnya</button>
+                  <button onclick="AppState.reviewSelectedIndex=Math.min(${items.length}-1, ${currentIdx}+1); renderCurrentView()" class="px-4 py-2 bg-blue-600 text-white text-xs font-bold hover:bg-blue-700">Berikutnya →</button>
                 </div>
-              </div>
+              </article>
             </div>
           `}
         </div>
@@ -5093,8 +5052,8 @@ Pembahasan: Penjelasan prioritas nilai tertinggi.`}</pre>
           `
             <div class="space-y-3">
               <p class="text-sm text-slate-700">Anda akan mengerjakan paket <strong>${escapeHtml(pkg.title)}</strong> (${pkg.questions.length} soal).</p>
-              <div class="p-3 rounded-xl bg-teal-50 border border-teal-200 text-xs text-teal-900">
-                Durasi Pengerjaan: <strong>${formatDurationHours(pkg.durationMinutes || 90)}</strong> • Sistem Penilaian Benar +5, Salah 0.
+              <div class="p-3 bg-teal-50 text-xs text-teal-900">
+                Durasi Pengerjaan: <strong>${formatDurationHours(pkg.durationMinutes || 90)}</strong> / Sistem Penilaian Benar +5, Salah 0.
               </div>
             </div>
           `,
@@ -5102,7 +5061,7 @@ Pembahasan: Penjelasan prioritas nilai tertinggi.`}</pre>
             { label: 'Batal' },
             {
               label: 'Mulai Ujian Sekarang',
-              className: 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-teal-600 text-white hover:bg-teal-700 transition',
+              className: 'px-4 py-2 text-xs sm:text-sm font-bold bg-teal-600 text-white hover:bg-teal-700 transition',
               onClick: () => startExamSession(pkg.id, 'FULL')
             }
           ]
@@ -5117,23 +5076,23 @@ Pembahasan: Penjelasan prioritas nilai tertinggi.`}</pre>
           <div class="space-y-2.5">
             <p class="text-xs text-slate-500 mb-2">Paket: <strong>${escapeHtml(pkg.title)}</strong></p>
 
-            <button type="button" data-mode="FULL" onclick="selectSkdStartMode('FULL')" class="skd-mode-btn w-full p-3 rounded-xl border-2 border-blue-600 bg-blue-50 text-left transition">
+            <button type="button" data-mode="FULL" onclick="selectSkdStartMode('FULL')" class="skd-mode-btn w-full p-3 bg-blue-50 text-left transition">
               <div class="font-bold text-xs sm:text-sm text-slate-900">Simulasi SKD Lengkap (110 Soal)</div>
-              <div class="text-[11px] text-slate-600">TWK + TIU + TKP • Durasi 1 jam 40 menit</div>
+              <div class="text-xs text-slate-600">TWK + TIU + TKP / Durasi 1 jam 40 menit</div>
             </button>
 
             <div class="grid grid-cols-3 gap-2">
-              <button type="button" data-mode="TWK" onclick="selectSkdStartMode('TWK')" class="skd-mode-btn p-2.5 rounded-xl border-2 border-slate-200 hover:border-blue-400 text-center transition">
-                <div class="font-extrabold text-xs text-blue-700">Fokus TWK</div>
-                <div class="text-[10px] text-slate-500">30 Menit</div>
+              <button type="button" data-mode="TWK" onclick="selectSkdStartMode('TWK')" class="skd-mode-btn p-2.5 text-center transition">
+                <div class="font-bold text-xs text-blue-700">Fokus TWK</div>
+                <div class="text-[11px] text-slate-500">30 Menit</div>
               </button>
-              <button type="button" data-mode="TIU" onclick="selectSkdStartMode('TIU')" class="skd-mode-btn p-2.5 rounded-xl border-2 border-slate-200 hover:border-blue-400 text-center transition">
-                <div class="font-extrabold text-xs text-indigo-700">Fokus TIU</div>
-                <div class="text-[10px] text-slate-500">35 Menit</div>
+              <button type="button" data-mode="TIU" onclick="selectSkdStartMode('TIU')" class="skd-mode-btn p-2.5 text-center transition">
+                <div class="font-bold text-xs text-indigo-700">Fokus TIU</div>
+                <div class="text-[11px] text-slate-500">35 Menit</div>
               </button>
-              <button type="button" data-mode="TKP" onclick="selectSkdStartMode('TKP')" class="skd-mode-btn p-2.5 rounded-xl border-2 border-slate-200 hover:border-blue-400 text-center transition">
-                <div class="font-extrabold text-xs text-purple-700">Fokus TKP</div>
-                <div class="text-[10px] text-slate-500">35 Menit</div>
+              <button type="button" data-mode="TKP" onclick="selectSkdStartMode('TKP')" class="skd-mode-btn p-2.5 text-center transition">
+                <div class="font-bold text-xs text-purple-700">Fokus TKP</div>
+                <div class="text-[11px] text-slate-500">35 Menit</div>
               </button>
             </div>
           </div>
@@ -5142,7 +5101,7 @@ Pembahasan: Penjelasan prioritas nilai tertinggi.`}</pre>
           { label: 'Batal' },
           {
             label: 'Mulai Ujian',
-            className: 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white hover:bg-blue-700 transition',
+            className: 'px-4 py-2 text-xs sm:text-sm font-bold bg-blue-600 text-white hover:bg-blue-700 transition',
             onClick: () => startExamSession(pkg.id, AppState.selectedSkdStartMode || 'FULL')
           }
         ]
@@ -5239,7 +5198,7 @@ Pembahasan: Penjelasan prioritas nilai tertinggi.`}</pre>
       const numberedQuestions = AppState.exam.questions;
 
       if (titleEl) titleEl.textContent = AppState.exam.packageTitle;
-      if (subEl) subEl.textContent = `${numberedQuestions.length} Soal • ${examType}${mode !== 'FULL' ? ' (' + mode + ')' : ''}`;
+      if (subEl) subEl.textContent = `${numberedQuestions.length} soal, ${examType}${mode !== 'FULL' ? ' (' + mode + ')' : ''}`;
       if (shortcutsEl) {
         shortcutsEl.classList.toggle('hidden', examType !== 'SKD' || mode !== 'FULL');
       }
@@ -5306,8 +5265,8 @@ Pembahasan: Penjelasan prioritas nilai tertinggi.`}</pre>
         optsEl.innerHTML = Object.entries(q.options || {}).map(([key, val]) => {
           const isSelected = selectedOpt === key;
           return `
-            <button type="button" onclick="selectExamAnswer('${key}')" class="w-full text-left p-4 rounded-2xl border-2 transition flex items-start gap-3 ${isSelected ? 'border-blue-600 bg-blue-50/95 shadow-xs' : 'border-slate-200 bg-white/95 hover:border-blue-300'}">
-              <span class="w-8 h-8 rounded-xl font-extrabold text-xs flex items-center justify-center shrink-0 ${isSelected ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700'}">${key}</span>
+            <button type="button" onclick="selectExamAnswer('${key}')" class="w-full text-left p-4 border-2 transition flex items-start gap-3 ${isSelected ? 'border-blue-600 bg-blue-50/95 shadow-xs' : 'border-slate-200 bg-white/95 hover:border-blue-300'}">
+              <span class="w-8 h-8 font-bold text-xs flex items-center justify-center shrink-0 ${isSelected ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700'}">${key}</span>
               <div class="text-xs sm:text-sm text-slate-800 leading-relaxed pt-1 min-w-0 flex-1">${renderRichOptionText(q, key, val)}</div>
             </button>
           `;
@@ -5402,7 +5361,7 @@ Pembahasan: Penjelasan prioritas nilai tertinggi.`}</pre>
         if (isFlagged) cls = 'bg-amber-400 text-slate-950';
         if (isCurrent) cls += ' ring-2 ring-blue-600 ring-offset-1';
 
-        return `<button type="button" onclick="jumpToQuestion(${idx})" class="h-10 rounded-xl font-bold text-xs transition ${cls}">${q.examNum}</button>`;
+        return `<button type="button" onclick="jumpToQuestion(${idx})" class="h-10 font-bold text-xs transition ${cls}">${q.examNum}</button>`;
       }).join('');
     }
 
@@ -5422,12 +5381,12 @@ Pembahasan: Penjelasan prioritas nilai tertinggi.`}</pre>
           { label: 'Lanjut Mengerjakan' },
           {
             label: 'Simpan Progress & Jeda',
-            className: 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-slate-950 hover:bg-amber-400 transition',
+            className: 'px-4 py-2 text-xs sm:text-sm font-bold bg-amber-500 text-slate-950 hover:bg-amber-400 transition',
             onClick: () => pauseCurrentExamSession()
           },
           {
             label: 'Keluar Tanpa Simpan',
-            className: 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-rose-600 text-white hover:bg-rose-700 transition',
+            className: 'px-4 py-2 text-xs sm:text-sm font-bold bg-rose-600 text-white hover:bg-rose-700 transition',
             onClick: () => closeExamOverlay()
           }
         ]
@@ -5502,7 +5461,7 @@ Pembahasan: Penjelasan prioritas nilai tertinggi.`}</pre>
           { label: 'Batal' },
           {
             label: 'Ya, Akhiri & Simpan Skor',
-            className: 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700 transition',
+            className: 'px-4 py-2 text-xs sm:text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700 transition',
             onClick: () => finishPausedExamDirectly()
           }
         ]
@@ -5537,12 +5496,12 @@ Pembahasan: Penjelasan prioritas nilai tertinggi.`}</pre>
 
       openModal(
         'Selesaikan Ujian Sekarang?',
-        `<p>Anda telah menjawab <strong>${answeredCount} dari ${total} soal</strong>. Setelah diakhiri, sistem akan langsung menghitung skor dan menampilkan pembahasan.</p>`,
+        `<p>Terjawab <strong>${answeredCount} dari ${total} soal</strong>. Skor dan pembahasan langsung muncul setelah ujian diakhiri.</p>`,
         [
           { label: 'Periksa Lagi' },
           {
             label: 'Ya, Selesai & Lihat Skor',
-            className: 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700 transition',
+            className: 'px-4 py-2 text-xs sm:text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700 transition',
             onClick: () => finishExamSession()
           }
         ]
@@ -5646,12 +5605,12 @@ Pembahasan: Penjelasan prioritas nilai tertinggi.`}</pre>
       closeExamOverlay();
 
       openModal(
-        'Hasil Simulasi Ujian Selesai',
+        'Hasil Ujian',
         examType === 'SKB'
           ? `
             <div class="text-center space-y-3 py-2">
               <div class="text-xs text-slate-500">Total Skor SKB Anda</div>
-              <div class="text-4xl font-extrabold text-teal-600">${total}</div>
+              <div class="text-4xl font-bold text-teal-600">${total}</div>
               <p class="text-xs text-slate-600">Hasil telah disimpan ke Riwayat Skor SKB.</p>
             </div>
           `
@@ -5659,20 +5618,20 @@ Pembahasan: Penjelasan prioritas nilai tertinggi.`}</pre>
             <div class="space-y-3 py-1">
               <div class="text-center">
                 <div class="text-xs text-slate-500">Total Skor SKD</div>
-                <div class="text-3xl font-extrabold text-blue-600">${total}</div>
+                <div class="text-3xl font-bold text-blue-600">${total}</div>
               </div>
               <div class="grid grid-cols-3 gap-2 text-center text-xs">
-                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="p-2.5 bg-slate-50">
                   <div class="text-slate-500">TWK (PG 65)</div>
-                  <div class="font-extrabold text-base text-slate-900">${twk}</div>
+                  <div class="font-bold text-base text-slate-900">${twk}</div>
                 </div>
-                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="p-2.5 bg-slate-50">
                   <div class="text-slate-500">TIU (PG 80)</div>
-                  <div class="font-extrabold text-base text-slate-900">${tiu}</div>
+                  <div class="font-bold text-base text-slate-900">${tiu}</div>
                 </div>
-                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="p-2.5 bg-slate-50">
                   <div class="text-slate-500">TKP (PG 166)</div>
-                  <div class="font-extrabold text-base text-slate-900">${tkp}</div>
+                  <div class="font-bold text-base text-slate-900">${tkp}</div>
                 </div>
               </div>
             </div>
@@ -5684,7 +5643,7 @@ Pembahasan: Penjelasan prioritas nilai tertinggi.`}</pre>
           },
           {
             label: 'Lihat Detail & Pembahasan',
-            className: 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white hover:bg-blue-700 transition',
+            className: 'px-4 py-2 text-xs sm:text-sm font-bold bg-blue-600 text-white hover:bg-blue-700 transition',
             onClick: () => openScoreDetailModal(record.id)
           }
         ]
