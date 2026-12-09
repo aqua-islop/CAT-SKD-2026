@@ -2395,8 +2395,12 @@
       if (modal) modal.classList.add('hidden');
 
       // Bersihkan satu entri pengaman setelah modal dashboard ditutup manual.
+      const examOverlay = document.getElementById('exam-overlay');
+      const examOpen = !!examOverlay && !examOverlay.classList.contains('hidden');
+
       if (
         AppState.currentView === 'dashboard' &&
+        !examOpen &&
         !isHandlingAppPopState &&
         history.state?.berasnBackGuard === true
       ) {
