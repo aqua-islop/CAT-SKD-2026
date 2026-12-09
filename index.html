@@ -3,12 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#2E2D25" />
+  <meta name="theme-color" content="#102B55" />
+  <meta name="application-name" content="BER-ASN" />
+  <meta name="app-version" content="2026.12.10.1" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="SIMULASI SKD & SKB CPNS" />
+  <meta name="apple-mobile-web-app-title" content="BER-ASN" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>SIMULASI SKD &amp; SKB CPNS | Dashboard &amp; Bank Soal</title>
+  <title>BER-ASN | Simulasi SKD &amp; SKB</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Schibsted Grotesk -->
@@ -4379,7 +4384,93 @@ Pembahasan: Penjelasan prioritas nilai tertinggi.`}</pre>
             <p>E. Membatasi jumlah pemohon per hari secara sepihak</p>
             <p>Kunci: A</p>
             <p>Pembahasan: Realisasi waktu layanan lebih lambat dari target sehingga diperlukan penyederhanaan alur kerja dan digitalisasi.</p>
-          </body>
+          
+  <!-- BER-ASN: notifikasi pembaruan PWA -->
+  <div id="berasn-update-banner" class="hidden fixed bottom-24 md:bottom-5 left-3 right-3 md:left-auto md:right-5 md:w-[380px] z-[100] bg-slate-900 text-white shadow-2xl p-4 border border-slate-700" role="status" aria-live="polite">
+    <div class="flex items-start gap-3">
+      <div class="w-10 h-10 shrink-0 rounded-lg bg-blue-600 flex items-center justify-center font-extrabold">B</div>
+      <div class="min-w-0 flex-1">
+        <div class="font-bold text-sm">Pembaruan BER-ASN tersedia</div>
+        <p class="text-xs text-slate-300 mt-1">Versi terbaru sudah siap. Lu bisa memperbarui sekarang atau nanti.</p>
+        <div class="flex justify-end gap-2 mt-3">
+          <button id="berasn-update-later" type="button" class="px-3 py-2 text-xs font-semibold bg-slate-700 hover:bg-slate-600">Nanti</button>
+          <button id="berasn-update-now" type="button" class="px-3 py-2 text-xs font-bold bg-blue-600 hover:bg-blue-500">Perbarui Sekarang</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (() => {
+    const APP_VERSION = document.querySelector('meta[name="app-version"]')?.content || '1';
+    const banner = document.getElementById('berasn-update-banner');
+    const updateNow = document.getElementById('berasn-update-now');
+    const updateLater = document.getElementById('berasn-update-later');
+    let latestVersion = null;
+    let registration = null;
+    let updateDismissed = false;
+
+    function examIsRunning() {
+      const overlay = document.getElementById('exam-overlay');
+      return !!overlay && !overlay.classList.contains('hidden');
+    }
+    function showUpdate() {
+      if (!updateDismissed && banner && latestVersion && latestVersion !== APP_VERSION) banner.classList.remove('hidden');
+    }
+    function hideUpdate() { banner?.classList.add('hidden'); }
+
+    async function checkVersion() {
+      if (!navigator.onLine) return;
+      try {
+        const response = await fetch('./version.json?check=' + Date.now(), { cache: 'no-store' });
+        if (!response.ok) return;
+        const info = await response.json();
+        latestVersion = String(info.version || '');
+        if (latestVersion && latestVersion !== APP_VERSION) showUpdate();
+      } catch (_) { /* Offline: gunakan versi cache yang sudah terpasang. */ }
+    }
+
+    updateLater?.addEventListener('click', () => { updateDismissed = true; hideUpdate(); });
+    updateNow?.addEventListener('click', async () => {
+      if (examIsRunning()) {
+        alert('Selesaikan ujian terlebih dahulu. Pembaruan tidak akan mengganggu sesi ujian.');
+        return;
+      }
+      const activeWorker = registration?.active || navigator.serviceWorker?.controller;
+      if (!activeWorker) {
+        alert('Koneksi aplikasi belum siap untuk pembaruan. Tutup lalu buka kembali aplikasi saat online.');
+        return;
+      }
+      updateNow.disabled = true;
+      updateNow.textContent = 'Mengunduh...';
+      const channel = new MessageChannel();
+      channel.port1.onmessage = (event) => {
+        if (event.data?.ok) {
+          updateNow.textContent = 'Memuat ulang...';
+          window.location.reload();
+        } else {
+          updateNow.disabled = false;
+          updateNow.textContent = 'Coba Lagi';
+          alert('Pembaruan belum berhasil diunduh. Periksa koneksi internet lalu coba lagi.');
+        }
+      };
+      activeWorker.postMessage({ type: 'BERASN_APPLY_UPDATE', version: latestVersion }, [channel.port2]);
+    });
+
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      window.addEventListener('load', async () => {
+        try {
+          registration = await navigator.serviceWorker.register('./service-worker.js', { scope: './' });
+          await checkVersion();
+          window.addEventListener('online', checkVersion);
+          window.addEventListener('focus', checkVersion);
+          setInterval(checkVersion, 180000);
+        } catch (error) { console.warn('BER-ASN offline setup:', error); }
+      });
+    }
+  })();
+  </script>
+
+</body>
           </html>
         `
         : `
@@ -4424,7 +4515,93 @@ Pembahasan: Penjelasan prioritas nilai tertinggi.`}</pre>
             <p>D. Meminta pemohon pulang dan kembali minggu depan (Skor: 2)</p>
             <p>E. Melayani pemohon dengan cepat sambil menjelaskan estimasi waktu tunggu (Skor: 4)</p>
             <p>Pembahasan: Pelayanan publik membutuhkan komunikasi empatik, transparansi informasi, dan koordinasi cepat saat terjadi kendala teknis.</p>
-          </body>
+          
+  <!-- BER-ASN: notifikasi pembaruan PWA -->
+  <div id="berasn-update-banner" class="hidden fixed bottom-24 md:bottom-5 left-3 right-3 md:left-auto md:right-5 md:w-[380px] z-[100] bg-slate-900 text-white shadow-2xl p-4 border border-slate-700" role="status" aria-live="polite">
+    <div class="flex items-start gap-3">
+      <div class="w-10 h-10 shrink-0 rounded-lg bg-blue-600 flex items-center justify-center font-extrabold">B</div>
+      <div class="min-w-0 flex-1">
+        <div class="font-bold text-sm">Pembaruan BER-ASN tersedia</div>
+        <p class="text-xs text-slate-300 mt-1">Versi terbaru sudah siap. Lu bisa memperbarui sekarang atau nanti.</p>
+        <div class="flex justify-end gap-2 mt-3">
+          <button id="berasn-update-later" type="button" class="px-3 py-2 text-xs font-semibold bg-slate-700 hover:bg-slate-600">Nanti</button>
+          <button id="berasn-update-now" type="button" class="px-3 py-2 text-xs font-bold bg-blue-600 hover:bg-blue-500">Perbarui Sekarang</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (() => {
+    const APP_VERSION = document.querySelector('meta[name="app-version"]')?.content || '1';
+    const banner = document.getElementById('berasn-update-banner');
+    const updateNow = document.getElementById('berasn-update-now');
+    const updateLater = document.getElementById('berasn-update-later');
+    let latestVersion = null;
+    let registration = null;
+    let updateDismissed = false;
+
+    function examIsRunning() {
+      const overlay = document.getElementById('exam-overlay');
+      return !!overlay && !overlay.classList.contains('hidden');
+    }
+    function showUpdate() {
+      if (!updateDismissed && banner && latestVersion && latestVersion !== APP_VERSION) banner.classList.remove('hidden');
+    }
+    function hideUpdate() { banner?.classList.add('hidden'); }
+
+    async function checkVersion() {
+      if (!navigator.onLine) return;
+      try {
+        const response = await fetch('./version.json?check=' + Date.now(), { cache: 'no-store' });
+        if (!response.ok) return;
+        const info = await response.json();
+        latestVersion = String(info.version || '');
+        if (latestVersion && latestVersion !== APP_VERSION) showUpdate();
+      } catch (_) { /* Offline: gunakan versi cache yang sudah terpasang. */ }
+    }
+
+    updateLater?.addEventListener('click', () => { updateDismissed = true; hideUpdate(); });
+    updateNow?.addEventListener('click', async () => {
+      if (examIsRunning()) {
+        alert('Selesaikan ujian terlebih dahulu. Pembaruan tidak akan mengganggu sesi ujian.');
+        return;
+      }
+      const activeWorker = registration?.active || navigator.serviceWorker?.controller;
+      if (!activeWorker) {
+        alert('Koneksi aplikasi belum siap untuk pembaruan. Tutup lalu buka kembali aplikasi saat online.');
+        return;
+      }
+      updateNow.disabled = true;
+      updateNow.textContent = 'Mengunduh...';
+      const channel = new MessageChannel();
+      channel.port1.onmessage = (event) => {
+        if (event.data?.ok) {
+          updateNow.textContent = 'Memuat ulang...';
+          window.location.reload();
+        } else {
+          updateNow.disabled = false;
+          updateNow.textContent = 'Coba Lagi';
+          alert('Pembaruan belum berhasil diunduh. Periksa koneksi internet lalu coba lagi.');
+        }
+      };
+      activeWorker.postMessage({ type: 'BERASN_APPLY_UPDATE', version: latestVersion }, [channel.port2]);
+    });
+
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      window.addEventListener('load', async () => {
+        try {
+          registration = await navigator.serviceWorker.register('./service-worker.js', { scope: './' });
+          await checkVersion();
+          window.addEventListener('online', checkVersion);
+          window.addEventListener('focus', checkVersion);
+          setInterval(checkVersion, 180000);
+        } catch (error) { console.warn('BER-ASN offline setup:', error); }
+      });
+    }
+  })();
+  </script>
+
+</body>
           </html>
         `;
 
@@ -5788,5 +5965,91 @@ Pembahasan: Penjelasan prioritas nilai tertinggi.`}</pre>
       initApp();
     }
   </script>
+
+  <!-- BER-ASN: notifikasi pembaruan PWA -->
+  <div id="berasn-update-banner" class="hidden fixed bottom-24 md:bottom-5 left-3 right-3 md:left-auto md:right-5 md:w-[380px] z-[100] bg-slate-900 text-white shadow-2xl p-4 border border-slate-700" role="status" aria-live="polite">
+    <div class="flex items-start gap-3">
+      <div class="w-10 h-10 shrink-0 rounded-lg bg-blue-600 flex items-center justify-center font-extrabold">B</div>
+      <div class="min-w-0 flex-1">
+        <div class="font-bold text-sm">Pembaruan BER-ASN tersedia</div>
+        <p class="text-xs text-slate-300 mt-1">Versi terbaru sudah siap. Lu bisa memperbarui sekarang atau nanti.</p>
+        <div class="flex justify-end gap-2 mt-3">
+          <button id="berasn-update-later" type="button" class="px-3 py-2 text-xs font-semibold bg-slate-700 hover:bg-slate-600">Nanti</button>
+          <button id="berasn-update-now" type="button" class="px-3 py-2 text-xs font-bold bg-blue-600 hover:bg-blue-500">Perbarui Sekarang</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (() => {
+    const APP_VERSION = document.querySelector('meta[name="app-version"]')?.content || '1';
+    const banner = document.getElementById('berasn-update-banner');
+    const updateNow = document.getElementById('berasn-update-now');
+    const updateLater = document.getElementById('berasn-update-later');
+    let latestVersion = null;
+    let registration = null;
+    let updateDismissed = false;
+
+    function examIsRunning() {
+      const overlay = document.getElementById('exam-overlay');
+      return !!overlay && !overlay.classList.contains('hidden');
+    }
+    function showUpdate() {
+      if (!updateDismissed && banner && latestVersion && latestVersion !== APP_VERSION) banner.classList.remove('hidden');
+    }
+    function hideUpdate() { banner?.classList.add('hidden'); }
+
+    async function checkVersion() {
+      if (!navigator.onLine) return;
+      try {
+        const response = await fetch('./version.json?check=' + Date.now(), { cache: 'no-store' });
+        if (!response.ok) return;
+        const info = await response.json();
+        latestVersion = String(info.version || '');
+        if (latestVersion && latestVersion !== APP_VERSION) showUpdate();
+      } catch (_) { /* Offline: gunakan versi cache yang sudah terpasang. */ }
+    }
+
+    updateLater?.addEventListener('click', () => { updateDismissed = true; hideUpdate(); });
+    updateNow?.addEventListener('click', async () => {
+      if (examIsRunning()) {
+        alert('Selesaikan ujian terlebih dahulu. Pembaruan tidak akan mengganggu sesi ujian.');
+        return;
+      }
+      const activeWorker = registration?.active || navigator.serviceWorker?.controller;
+      if (!activeWorker) {
+        alert('Koneksi aplikasi belum siap untuk pembaruan. Tutup lalu buka kembali aplikasi saat online.');
+        return;
+      }
+      updateNow.disabled = true;
+      updateNow.textContent = 'Mengunduh...';
+      const channel = new MessageChannel();
+      channel.port1.onmessage = (event) => {
+        if (event.data?.ok) {
+          updateNow.textContent = 'Memuat ulang...';
+          window.location.reload();
+        } else {
+          updateNow.disabled = false;
+          updateNow.textContent = 'Coba Lagi';
+          alert('Pembaruan belum berhasil diunduh. Periksa koneksi internet lalu coba lagi.');
+        }
+      };
+      activeWorker.postMessage({ type: 'BERASN_APPLY_UPDATE', version: latestVersion }, [channel.port2]);
+    });
+
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      window.addEventListener('load', async () => {
+        try {
+          registration = await navigator.serviceWorker.register('./service-worker.js', { scope: './' });
+          await checkVersion();
+          window.addEventListener('online', checkVersion);
+          window.addEventListener('focus', checkVersion);
+          setInterval(checkVersion, 180000);
+        } catch (error) { console.warn('BER-ASN offline setup:', error); }
+      });
+    }
+  })();
+  </script>
+
 </body>
 </html>
