@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#102B55" />
   <meta name="application-name" content="BER-ASN" />
-  <meta name="app-version" content="2026.12.10.4" />
+  <meta name="app-version" content="2026.12.10.5" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
@@ -2393,6 +2393,15 @@
     function closeModal() {
       const modal = document.getElementById('custom-modal');
       if (modal) modal.classList.add('hidden');
+
+      // Bersihkan satu entri pengaman setelah modal dashboard ditutup manual.
+      if (
+        AppState.currentView === 'dashboard' &&
+        !isHandlingAppPopState &&
+        history.state?.berasnBackGuard === true
+      ) {
+        history.back();
+      }
     }
 
     function openModal(title, bodyHtml, actions = []) {
@@ -2422,12 +2431,14 @@
       });
 
       modal.classList.remove('hidden');
+      armBackNavigationGuard();
     }
 
     /**
      * 5. NAVIGASI HALAMAN UTAMA
      */
     function navigateTo(view) {
+      const previousView = AppState.currentView;
       AppState.currentView = view;
 
       document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -2449,6 +2460,19 @@
 
       renderCurrentView();
       window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      // Riwayat internal hanya dipasang saat meninggalkan dashboard.
+      // Saat kembali manual ke dashboard, buang entri pengaman agar Back berikutnya
+      // langsung menjadi aksi native Android/browser.
+      if (view !== 'dashboard') {
+        if (!isHandlingAppPopState) armBackNavigationGuard();
+      } else if (
+        previousView !== 'dashboard' &&
+        !isHandlingAppPopState &&
+        history.state?.berasnBackGuard === true
+      ) {
+        history.back();
+      }
     }
 
     function renderCurrentView() {
@@ -5320,6 +5344,7 @@ Pembahasan: Penjelasan prioritas nilai tertinggi.`}</pre>
       }
 
       if (overlay) overlay.classList.remove('hidden');
+      armBackNavigationGuard();
       renderExamQuestion();
       renderExamNumberGrid();
       startExamTimer();
@@ -5790,6 +5815,8 @@ Pembahasan: Penjelasan prioritas nilai tertinggi.`}</pre>
     }
 
     // BER-ASN: kendali tombol Back Android/browser.
+    let isHandlingAppPopState = false;
+
     function handleAppBackNavigation() {
       const modal = document.getElementById('custom-modal');
       if (modal && !modal.classList.contains('hidden')) {
@@ -5826,18 +5853,25 @@ Pembahasan: Penjelasan prioritas nilai tertinggi.`}</pre>
       }
     }
 
-    armBackNavigationGuard();
+    // Jangan pasang entri history saat aplikasi baru dibuka di dashboard.
+    // Entri hanya dibuat ketika pengguna masuk ke halaman/modal/ujian internal.
     window.addEventListener('popstate', () => {
-      const modal = document.getElementById('custom-modal');
-      const modalOpen = !!modal && !modal.classList.contains('hidden');
-      const examOverlay = document.getElementById('exam-overlay');
-      const examOpen = !!examOverlay && !examOverlay.classList.contains('hidden');
-      const insideApp = AppState.currentView !== 'dashboard' || modalOpen || examOpen;
+      isHandlingAppPopState = true;
+      try {
+        handleAppBackNavigation();
+      } finally {
+        isHandlingAppPopState = false;
 
-      // Pasang ulang pengaman setiap kali Back dipakai di dalam aplikasi.
-      // Di dashboard tanpa dialog, jangan pasang ulang agar Back dapat keluar secara native.
-      if (insideApp) armBackNavigationGuard(true);
-      handleAppBackNavigation();
+        const modal = document.getElementById('custom-modal');
+        const modalOpen = !!modal && !modal.classList.contains('hidden');
+        const examOverlay = document.getElementById('exam-overlay');
+        const examOpen = !!examOverlay && !examOverlay.classList.contains('hidden');
+        const stillInsideApp = AppState.currentView !== 'dashboard' || modalOpen || examOpen;
+
+        // Pasang ulang hanya jika setelah Back pengguna masih berada di dalam
+        // halaman/modal/ujian. Jangan tinggalkan entri tersembunyi di dashboard.
+        if (stillInsideApp) armBackNavigationGuard();
+      }
     });
 
     if (document.readyState === 'loading') {
