@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#102B55" />
   <meta name="application-name" content="BER-ASN" />
-  <meta name="app-version" content="2026.12.10.5" />
+  <meta name="app-version" content="2026.12.10.6" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
@@ -5507,6 +5507,15 @@ Pembahasan: Penjelasan prioritas nilai tertinggi.`}</pre>
     }
 
     function confirmExitExam() {
+      // Cegah dialog keluar/jeda dibuat ulang jika event Back/X terpanggil berulang.
+      const existingModal = document.getElementById('custom-modal');
+      const existingTitle = document.getElementById('modal-title');
+      if (
+        existingModal &&
+        !existingModal.classList.contains('hidden') &&
+        existingTitle?.textContent === 'Keluar atau Jeda Sesi Ujian?'
+      ) return;
+
       const answeredCount = Object.keys(AppState.exam.answers).length;
       const total = AppState.exam.questions.length;
 
@@ -5819,15 +5828,19 @@ Pembahasan: Penjelasan prioritas nilai tertinggi.`}</pre>
 
     function handleAppBackNavigation() {
       const modal = document.getElementById('custom-modal');
-      if (modal && !modal.classList.contains('hidden')) {
-        closeModal();
+      const modalOpen = !!modal && !modal.classList.contains('hidden');
+      const examOverlay = document.getElementById('exam-overlay');
+      const examOpen = !!examOverlay && !examOverlay.classList.contains('hidden');
+
+      // Saat ujian berlangsung, dialog keluar/jeda harus tetap terbuka.
+      // Event Back tambahan tidak boleh menutup atau membuat dialog kedua.
+      if (examOpen) {
+        if (!modalOpen) confirmExitExam();
         return;
       }
 
-      const examOverlay = document.getElementById('exam-overlay');
-      if (examOverlay && !examOverlay.classList.contains('hidden')) {
-        // Tetap gunakan dialog keluar/jeda yang sama dengan tombol X ujian.
-        confirmExitExam();
+      if (modalOpen) {
+        closeModal();
         return;
       }
 
