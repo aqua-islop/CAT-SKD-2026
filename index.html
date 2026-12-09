@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#102B55" />
   <meta name="application-name" content="BER-ASN" />
-  <meta name="app-version" content="2026.12.10.2" />
+  <meta name="app-version" content="2026.12.10.3" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
@@ -5788,6 +5788,60 @@ Pembahasan: Penjelasan prioritas nilai tertinggi.`}</pre>
       }
       navigateTo('dashboard');
     }
+
+    // BER-ASN: kendali tombol Back Android/browser.
+    function handleAppBackNavigation() {
+      const modal = document.getElementById('custom-modal');
+      if (modal && !modal.classList.contains('hidden')) {
+        closeModal();
+        return;
+      }
+
+      const examOverlay = document.getElementById('exam-overlay');
+      if (examOverlay && !examOverlay.classList.contains('hidden')) {
+        // Gunakan dialog keluar ujian yang sama dengan tombol X.
+        confirmExitExam();
+        return;
+      }
+
+      if (AppState.currentView !== 'dashboard') {
+        navigateTo('dashboard');
+        return;
+      }
+
+      openModal(
+        'Keluar dari BER-ASN?',
+        '<p class="text-sm text-slate-700">Apakah Anda yakin ingin keluar dari aplikasi BER-ASN?</p>',
+        [
+          { label: 'Tidak' },
+          {
+            label: 'Ya, Keluar',
+            className: 'px-4 py-2 text-xs sm:text-sm font-bold bg-rose-600 text-white hover:bg-rose-700 transition',
+            onClick: () => {
+              // Browser hanya mengizinkan penutupan jendela dalam kondisi tertentu.
+              try { window.close(); } catch (_) {}
+              showToast('Jika aplikasi belum tertutup, gunakan tombol Home pada perangkat.', 'info');
+            }
+          }
+        ]
+      );
+    }
+
+    function armBackNavigationGuard() {
+      try {
+        if (!history.state || history.state.berasnBackGuard !== true) {
+          history.pushState({ ...(history.state || {}), berasnBackGuard: true }, '', location.href);
+        }
+      } catch (error) {
+        console.warn('BER-ASN back navigation:', error);
+      }
+    }
+
+    armBackNavigationGuard();
+    window.addEventListener('popstate', () => {
+      armBackNavigationGuard();
+      handleAppBackNavigation();
+    });
 
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', initApp);
