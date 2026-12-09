@@ -2635,7 +2635,7 @@
                 <span class="hidden md:inline text-xs text-slate-400 truncate">Seleksi Kompetensi Dasar (TWK, TIU, TKP)</span>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
-                <button onclick="openScoresWithTab('SKD')" class="py-1 px-2.5 bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-[11px] sm:text-xs transition">
+                <button onclick="openScoresWithTab('SKD')" class="py-1 px-2.5 bg-rose-600 hover:bg-rose-500 active:bg-rose-700 text-white font-bold text-[11px] sm:text-xs transition shadow-sm">
 Skor
                 </button>
               </div>
@@ -2694,7 +2694,7 @@ Skor
                 <span class="hidden md:inline text-xs text-slate-400 truncate">Seleksi Kompetensi Bidang Jabatan</span>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
-                <button onclick="openScoresWithTab('SKB')" class="py-1 px-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-[11px] sm:text-xs transition">
+                <button onclick="openScoresWithTab('SKB')" class="py-1 px-2.5 bg-rose-600 hover:bg-rose-500 active:bg-rose-700 text-white font-bold text-[11px] sm:text-xs transition shadow-sm">
 Skor
                 </button>
               </div>
@@ -2879,12 +2879,9 @@ Skor
               <button onclick="openStartExamModal('${pkg.id}')" class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition">
                 Kerjakan
               </button>
-              <button onclick="openPackageDetailModal('${pkg.id}')" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition" title="Lihat Detail dan Pembahasan Soal">
-                Detail &amp; Pembahasan
-              </button>
             `}
             ${!pkg.isDefault ? `
-              <button onclick="confirmDeletePackage('${pkg.id}')" class="p-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 transition" title="Hapus Paket">
+              <button onclick="confirmDeletePackage('${pkg.id}')" class="p-1.5 bg-rose-600 hover:bg-rose-500 active:bg-rose-700 text-white transition shadow-sm" title="Hapus Paket">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
               </button>
             ` : ''}
@@ -2893,24 +2890,133 @@ Skor
       `;
     }
 
+    // pencarian paket
+    const SEARCH_NUM_WORDS = ['nol', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', 'sembilan', 'sepuluh'];
+    const SEARCH_ROMANS = ['', 'i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix', 'x'];
+
+    function normalizeSearchText(s) {
+      return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/([a-z])(\d)/g, '$1 $2').replace(/(\d)([a-z])/g, '$1 $2')
+        .replace(/[^a-z0-9]+/g, ' ').trim();
+    }
+
+    function expandSearchToken(tok) {
+      const out = new Set([tok]);
+      let n = /^\d+$/.test(tok) ? parseInt(tok, 10) : -1;
+      if (n < 0) {
+        const w = SEARCH_NUM_WORDS.indexOf(tok);
+        const r = SEARCH_ROMANS.indexOf(tok);
+        n = w >= 0 ? w : (r > 0 ? r : -1);
+      }
+      if (n >= 0 && n <= 10) {
+        out.add(String(n));
+        out.add(SEARCH_NUM_WORDS[n]);
+        if (SEARCH_ROMANS[n]) out.add(SEARCH_ROMANS[n]);
+      }
+      return [...out];
+    }
+
+    function withinOneEdit(a, b) {
+      if (Math.abs(a.length - b.length) > 1) return false;
+      let i = 0, j = 0, edits = 0;
+      while (i < a.length && j < b.length) {
+        if (a[i] === b[j]) { i++; j++; continue; }
+        if (++edits > 1) return false;
+        if (a.length > b.length) i++;
+        else if (a.length < b.length) j++;
+        else { i++; j++; }
+      }
+      return edits + (a.length - i) + (b.length - j) <= 1;
+    }
+
+    const packageSearchCache = new Map();
+    function getPackageSearchIndex(pkg) {
+      const qs = pkg.questions || [];
+      const key = `${pkg.title}|${pkg.fileName}|${pkg.regulation}|${qs.length}`;
+      const cached = packageSearchCache.get(pkg.id);
+      if (cached && cached.key === key) return cached;
+      const main = normalizeSearchText(`${pkg.title || ''} ${pkg.fileName || ''} ${pkg.regulation || ''} ${getPackageExamType(pkg)}`).split(' ').filter(Boolean);
+      const subs = new Set();
+      qs.forEach(q => { if (q.category) subs.add(q.category); if (q.subtopic) subs.add(q.subtopic); });
+      const side = normalizeSearchText([...subs].join(' ')).split(' ').filter(Boolean);
+      const idx = { key, main, side, title: normalizeSearchText(pkg.title) };
+      packageSearchCache.set(pkg.id, idx);
+      return idx;
+    }
+
+    function scoreSearchToken(tok, docTokens) {
+      let best = 0;
+      for (const a of expandSearchToken(tok)) {
+        const isNum = /^\d+$/.test(a);
+        for (const d of docTokens) {
+          let s = 0;
+          if (d === a) s = 100;
+          else if (d.startsWith(a)) s = isNum ? 40 : 60;
+          else if (a.length >= 2 && d.includes(a)) s = 30;
+          else if (a.length >= 4 && d.length >= 4 && withinOneEdit(a, d)) s = 20;
+          if (s && a !== tok) s -= 5;
+          if (s > best) best = s;
+        }
+      }
+      return best;
+    }
+
+    function scorePackageForQuery(pkg, qTokens) {
+      const idx = getPackageSearchIndex(pkg);
+      let total = 0;
+      for (const tok of qTokens) {
+        const s = Math.max(scoreSearchToken(tok, idx.main), scoreSearchToken(tok, idx.side) * 0.5);
+        if (!s) return 0;
+        total += s;
+      }
+      if (idx.title.includes(qTokens.join(' '))) total += 30;
+      return total;
+    }
+
+    const SKD_MAX = { TWK: 150, TIU: 175, TKP: 225 };
+    function getCategoryMax(rec, cat) {
+      const items = Array.isArray(rec.reviewItems) ? rec.reviewItems : [];
+      if (!items.length) return SKD_MAX[cat];
+      return items.filter(i => (i.category || '').toUpperCase() === cat).length * 5;
+    }
+    function fmtCatScore(rec, cat, val) {
+      const max = getCategoryMax(rec, cat);
+      return max ? `${val}/${max}` : '-';
+    }
+
+    function getSkdPassingStatus(rec) {
+      if (!rec || rec.examType !== 'SKD' || rec.modeLabel !== 'Simulasi Penuh') return null;
+      const passed = Number(rec.twk) >= 65 && Number(rec.tiu) >= 80 && Number(rec.tkp) >= 166;
+      return passed ? 'Memenuhi Passing Grade' : 'Tidak Lolos';
+    }
+
     function renderPackagesListContent() {
       const activeTab = AppState.packagesTab === 'SKB' ? 'SKB' : 'SKD';
       const query = (AppState.packageSearchQuery || '').trim().toLowerCase();
 
-      const indexedPackages = AppState.packages
-        .map((pkg, originalIdx) => ({ pkg, originalIdx }))
-        .filter(({ pkg }) => {
-          const typeMatch = getPackageExamType(pkg) === activeTab;
-          if (!typeMatch) return false;
-          if (!query) return true;
-          const haystack = `${pkg.title || ''} ${pkg.fileName || ''} ${pkg.regulation || ''}`.toLowerCase();
-          return haystack.includes(query);
-        });
+      const qTokens = normalizeSearchText(AppState.packageSearchQuery).split(' ').filter(Boolean);
+      const otherTab = activeTab === 'SKD' ? 'SKB' : 'SKD';
+      let indexedPackages = AppState.packages
+        .map((pkg, originalIdx) => ({ pkg, originalIdx, score: 0 }))
+        .filter(({ pkg }) => getPackageExamType(pkg) === activeTab);
+      let otherTabHits = 0;
+      if (qTokens.length) {
+        const scored = indexedPackages
+          .map(it => ({ ...it, score: scorePackageForQuery(it.pkg, qTokens) }))
+          .filter(it => it.score > 0);
+        const top = Math.max(0, ...scored.map(it => it.score));
+        indexedPackages = scored.filter(it => it.score >= top * 0.7);
+        otherTabHits = AppState.packages.filter(p => getPackageExamType(p) === otherTab && scorePackageForQuery(p, qTokens) > 0).length;
+      }
+      const otherTabHint = otherTabHits
+        ? `<p class="text-xs text-slate-500 mb-2">${otherTabHits} paket cocok di tab ${otherTab}. <button type="button" onclick="setPackagesTab('${otherTab}')" class="font-semibold underline">Buka</button></p>`
+        : '';
 
       const dir = AppState.packagesSortOrder === 'asc' ? 1 : -1;
       const sortedPackages = indexedPackages
         .slice()
         .sort((a, b) => {
+          if (qTokens.length && a.score !== b.score) return b.score - a.score;
           if (AppState.packagesSortBy === 'name') {
             return (a.pkg.title || '').localeCompare(b.pkg.title || '', 'id', { sensitivity: 'base' }) * dir;
           }
@@ -2923,8 +3029,9 @@ Skor
         return `
           <div class="bg-white/95 border border-dashed border-slate-300 p-5 text-center space-y-2">
             <p class="text-xs sm:text-sm font-semibold text-slate-600">
-              ${query ? `Tidak ditemukan paket soal ${activeTab} dengan kata kunci "${escapeHtml(AppState.packageSearchQuery)}".` : `Belum ada paket soal ${activeTab} tersimpan.`}
+              ${query ? `Tidak ada paket ${activeTab} yang cocok dengan "${escapeHtml(AppState.packageSearchQuery)}".` : `Belum ada paket soal ${activeTab} tersimpan.`}
             </p>
+            ${otherTabHint}
             <button onclick="AppState.uploadExamType='${activeTab}'; navigateTo('upload')" class="inline-flex items-center gap-1.5 px-4 py-2 ${activeTab === 'SKB' ? 'bg-teal-600 hover:bg-teal-700' : 'bg-blue-600 hover:bg-blue-700'} text-white font-bold text-xs transition">
               + Unggah Paket Soal ${activeTab}
             </button>
@@ -2932,7 +3039,7 @@ Skor
         `;
       }
 
-      return `<div class="space-y-2.5">${sortedPackages.map(renderCompactPackageTray).join('')}</div>`;
+      return `${otherTabHint}<div class="space-y-2.5">${sortedPackages.map(renderCompactPackageTray).join('')}</div>`;
     }
 
     function setPackagesSort(field) {
@@ -2985,7 +3092,7 @@ Skor
               type="text"
               value="${escapeHtml(AppState.packageSearchQuery || '')}"
               oninput="handlePackageSearch(this.value)"
-              placeholder="Cari judul paket soal ${activeTab}..."
+              placeholder="Cari nama atau nomor paket ${activeTab}"
               class="w-full pl-10 pr-10 py-2.5 bg-white/95 border border-slate-200 text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-blue-500 shadow-2xs"
             />
             ${AppState.packageSearchQuery ? `
@@ -4385,9 +4492,9 @@ Pembahasan: Penjelasan prioritas nilai tertinggi.`}</pre>
             </div>
             ${!isSkb ? `
               <div class="flex flex-wrap gap-1.5 text-xs">
-                <span class="px-2 py-1 bg-white font-bold text-blue-900">TWK: ${record.twk}</span>
-                <span class="px-2 py-1 bg-white font-bold text-indigo-900">TIU: ${record.tiu}</span>
-                <span class="px-2 py-1 bg-white font-bold text-purple-900">TKP: ${record.tkp}</span>
+                <span class="px-2 py-1 bg-white font-bold text-blue-900">TWK: ${fmtCatScore(record, 'TWK', record.twk)}</span>
+                <span class="px-2 py-1 bg-white font-bold text-indigo-900">TIU: ${fmtCatScore(record, 'TIU', record.tiu)}</span>
+                <span class="px-2 py-1 bg-white font-bold text-purple-900">TKP: ${fmtCatScore(record, 'TKP', record.tkp)}</span>
               </div>
             ` : `
               <span class="px-2.5 py-1 bg-white font-bold text-teal-800 text-xs">Skor SKB: ${record.skb ?? record.total}</span>
@@ -4665,7 +4772,7 @@ Pembahasan: Penjelasan prioritas nilai tertinggi.`}</pre>
                 + Catat Skor Manual
               </button>
               ${AppState.scoreHistory.length > 0 ? `
-                <button onclick="confirmClearAllScores()" class="px-3.5 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold text-xs transition">
+                <button onclick="confirmClearAllScores()" class="px-3.5 py-2.5 bg-rose-600 hover:bg-rose-500 active:bg-rose-700 text-white font-semibold text-xs transition shadow-sm">
                   Hapus Semua
                 </button>
               ` : ''}
@@ -4726,25 +4833,25 @@ Pembahasan: Penjelasan prioritas nilai tertinggi.`}</pre>
                         <div class="flex flex-wrap items-center gap-2 text-xs">
                           <span class="font-bold ${recIsSkb ? 'text-teal-700' : 'text-blue-700'}">Total: ${rec.total}</span>
                           ${!recIsSkb ? `
-                            <span class="text-slate-500">TWK: <strong>${rec.twk}</strong></span>
-                            <span class="text-slate-500">TIU: <strong>${rec.tiu}</strong></span>
-                            <span class="text-slate-500">TKP: <strong>${rec.tkp}</strong></span>
+                            <span class="text-slate-500">TWK: <strong>${fmtCatScore(rec, 'TWK', rec.twk)}</strong></span>
+                            <span class="text-slate-500">TIU: <strong>${fmtCatScore(rec, 'TIU', rec.tiu)}</strong></span>
+                            <span class="text-slate-500">TKP: <strong>${fmtCatScore(rec, 'TKP', rec.tkp)}</strong></span>
                           ` : `
                             <span class="text-slate-500">Skor SKB: <strong>${rec.skb ?? rec.total}</strong></span>
                           `}
                         </div>
+                        ${getSkdPassingStatus(rec) ? `
+                          <div class="mt-1">
+                            <span class="inline-flex px-2 py-1 text-[11px] font-bold ${getSkdPassingStatus(rec) === 'Memenuhi Passing Grade' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${getSkdPassingStatus(rec)}</span>
+                          </div>
+                        ` : ''}
                       </div>
 
                       <div class="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
                         <button onclick="openScoreDetailModal('${rec.id}')" class="px-3 py-1.5 ${recIsSkb ? 'bg-teal-600 hover:bg-teal-700' : 'bg-blue-600 hover:bg-blue-700'} text-white font-bold text-xs transition">
                           Detail &amp; Pembahasan
                         </button>
-                        ${hasReview ? `
-                          <button onclick="openReviewForRecord('${rec.id}')" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition" title="Buka di Halaman Penuh">
-                            Layar Penuh
-                          </button>
-                        ` : ''}
-                        <button onclick="deleteScoreRecord('${rec.id}')" class="p-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 transition" title="Hapus Catatan">
+                        <button onclick="deleteScoreRecord('${rec.id}')" class="p-1.5 bg-rose-600 hover:bg-rose-500 active:bg-rose-700 text-white transition shadow-sm" title="Hapus Catatan">
                           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                         </button>
                       </div>
@@ -5030,9 +5137,11 @@ Pembahasan: Penjelasan prioritas nilai tertinggi.`}</pre>
       AppState.selectedSkdStartMode = mode;
       document.querySelectorAll('.skd-mode-btn').forEach(btn => {
         const isMatch = btn.getAttribute('data-mode') === mode;
-        btn.classList.toggle('border-blue-600', isMatch);
-        btn.classList.toggle('bg-blue-50', isMatch);
+        btn.classList.toggle('border-blue-500', isMatch);
+        btn.classList.toggle('bg-blue-100', isMatch);
         btn.classList.toggle('border-slate-200', !isMatch);
+        btn.classList.toggle('bg-white', !isMatch);
+        btn.classList.toggle('hover:bg-blue-50', !isMatch);
       });
     }
 
@@ -5076,21 +5185,21 @@ Pembahasan: Penjelasan prioritas nilai tertinggi.`}</pre>
           <div class="space-y-2.5">
             <p class="text-xs text-slate-500 mb-2">Paket: <strong>${escapeHtml(pkg.title)}</strong></p>
 
-            <button type="button" data-mode="FULL" onclick="selectSkdStartMode('FULL')" class="skd-mode-btn w-full p-3 bg-blue-50 text-left transition">
+            <button type="button" data-mode="FULL" onclick="selectSkdStartMode('FULL')" class="skd-mode-btn w-full p-3 border-2 border-blue-500 bg-blue-100 text-left transition">
               <div class="font-bold text-xs sm:text-sm text-slate-900">Simulasi SKD Lengkap (110 Soal)</div>
               <div class="text-xs text-slate-600">TWK + TIU + TKP / Durasi 1 jam 40 menit</div>
             </button>
 
             <div class="grid grid-cols-3 gap-2">
-              <button type="button" data-mode="TWK" onclick="selectSkdStartMode('TWK')" class="skd-mode-btn p-2.5 text-center transition">
+              <button type="button" data-mode="TWK" onclick="selectSkdStartMode('TWK')" class="skd-mode-btn p-2.5 border-2 border-slate-200 bg-white hover:bg-blue-50 text-center transition">
                 <div class="font-bold text-xs text-blue-700">Fokus TWK</div>
                 <div class="text-[11px] text-slate-500">30 Menit</div>
               </button>
-              <button type="button" data-mode="TIU" onclick="selectSkdStartMode('TIU')" class="skd-mode-btn p-2.5 text-center transition">
+              <button type="button" data-mode="TIU" onclick="selectSkdStartMode('TIU')" class="skd-mode-btn p-2.5 border-2 border-slate-200 bg-white hover:bg-blue-50 text-center transition">
                 <div class="font-bold text-xs text-indigo-700">Fokus TIU</div>
                 <div class="text-[11px] text-slate-500">35 Menit</div>
               </button>
-              <button type="button" data-mode="TKP" onclick="selectSkdStartMode('TKP')" class="skd-mode-btn p-2.5 text-center transition">
+              <button type="button" data-mode="TKP" onclick="selectSkdStartMode('TKP')" class="skd-mode-btn p-2.5 border-2 border-slate-200 bg-white hover:bg-blue-50 text-center transition">
                 <div class="font-bold text-xs text-purple-700">Fokus TKP</div>
                 <div class="text-[11px] text-slate-500">35 Menit</div>
               </button>
@@ -5623,17 +5732,23 @@ Pembahasan: Penjelasan prioritas nilai tertinggi.`}</pre>
               <div class="grid grid-cols-3 gap-2 text-center text-xs">
                 <div class="p-2.5 bg-slate-50">
                   <div class="text-slate-500">TWK (PG 65)</div>
-                  <div class="font-bold text-base text-slate-900">${twk}</div>
+                  <div class="font-bold text-base text-slate-900">${fmtCatScore(record, 'TWK', twk)}</div>
                 </div>
                 <div class="p-2.5 bg-slate-50">
                   <div class="text-slate-500">TIU (PG 80)</div>
-                  <div class="font-bold text-base text-slate-900">${tiu}</div>
+                  <div class="font-bold text-base text-slate-900">${fmtCatScore(record, 'TIU', tiu)}</div>
                 </div>
                 <div class="p-2.5 bg-slate-50">
                   <div class="text-slate-500">TKP (PG 166)</div>
-                  <div class="font-bold text-base text-slate-900">${tkp}</div>
+                  <div class="font-bold text-base text-slate-900">${fmtCatScore(record, 'TKP', tkp)}</div>
                 </div>
               </div>
+              ${getSkdPassingStatus(record) ? `
+                <div class="text-center p-3 ${getSkdPassingStatus(record) === 'Memenuhi Passing Grade' ? 'bg-emerald-50 text-emerald-800' : 'bg-rose-50 text-rose-800'}">
+                  <div class="text-sm font-extrabold">${getSkdPassingStatus(record)}</div>
+                  <p class="text-[11px] mt-1">Ambang batas: TWK 65, TIU 80, dan TKP 166. Ketiganya harus terpenuhi.</p>
+                </div>
+              ` : ''}
             </div>
           `,
         [
@@ -5645,6 +5760,10 @@ Pembahasan: Penjelasan prioritas nilai tertinggi.`}</pre>
             label: 'Lihat Detail & Pembahasan',
             className: 'px-4 py-2 text-xs sm:text-sm font-bold bg-blue-600 text-white hover:bg-blue-700 transition',
             onClick: () => openScoreDetailModal(record.id)
+          },
+          {
+            label: 'Keluar',
+            className: 'px-4 py-2 text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition'
           }
         ]
       );
